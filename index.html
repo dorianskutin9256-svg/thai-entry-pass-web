@@ -1689,7 +1689,24 @@
       selectPaymentMethod("Apple Pay");
       goToStep(1);
     }
+function startStripeCheckout() {
+  const links = {
+    standard: "https://buy.stripe.com/5kQdR97gsdoS15g0En77O00",
+    fast: "https://buy.stripe.com/00w00j9oA98C4hsbj177O01",
+    vip: "https://buy.stripe.com/eVqcN5gR2fx08xIaeX77O02"
+  };
 
+  const speedKey = String((typeof state !== "undefined" && state.speed) || "standard").toLowerCase();
+  let url = links.standard;
+
+  if (speedKey.includes("vip") || speedKey.includes("ultra") || speedKey.includes("15")) {
+    url = links.vip;
+  } else if (speedKey.includes("fast") || speedKey.includes("24") || speedKey.includes("express")) {
+    url = links.fast;
+  }
+
+  window.location.href = url;
+}
     (function init() {
       populateTravelers();
       populateCountrySelects("");
