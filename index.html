@@ -27,10 +27,9 @@
       --warn-bg: #FFF8E7;
       --radius: 14px;
       --shadow: 0 10px 30px rgba(15, 30, 54, 0.06);
-      --shadow-lg: 0 20px 50px rgba(15, 30, 54, 0.14);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -386,8 +385,9 @@
       border-radius: 10px;
       font-size: 13px;
       font-weight: 600;
-      margin-top: 8px;
+      margin-top: 12px;
       display: none;
+      word-break: break-word;
     }
     .alert-danger {
       background: var(--danger-bg);
@@ -638,25 +638,6 @@
       flex-shrink: 0;
     }
 
-    .pass-box {
-      border: 2px solid var(--gold);
-      background: linear-gradient(180deg, #FFFFFF 0%, #FCF9F2 100%);
-      border-radius: 16px;
-      padding: 24px;
-      margin-top: 14px;
-    }
-    .qr-mock {
-      width: 128px;
-      height: 128px;
-      border-radius: 12px;
-      background:
-        repeating-linear-gradient(90deg, var(--navy) 0 8px, #fff 8px 12px),
-        repeating-linear-gradient(0deg, var(--navy) 0 8px, #fff 8px 12px);
-      background-blend-mode: multiply;
-      border: 4px solid var(--navy);
-      flex-shrink: 0;
-    }
-
     footer {
       background: var(--navy);
       color: #CBD5E1;
@@ -886,7 +867,7 @@
             <span class="ico">+</span>
           </button>
           <div class="faq-a">
-            Yes. All countries of the world and calling codes (+1 through +998) are included and synced automatically when you choose a nationality.
+            Yes. Countries and calling codes are included and synced automatically when you choose a nationality.
           </div>
         </div>
       </div>
@@ -920,6 +901,7 @@
 
       <div class="app-grid">
         <div>
+          <!-- STEP 1 -->
           <div class="card step-panel active" id="stepPanel1">
             <div class="card-header-title">Step 1 — Arrival Mode &amp; Checkpoint in Thailand</div>
             <div class="card-header-sub">Select whether you arrive by Air, Land, or Sea and choose your entry point.</div>
@@ -954,7 +936,7 @@
 
               <div class="form-group">
                 <label for="appEmbarkation" id="appEmbarkLabel">City of Embarkation <span class="req">*</span></label>
-                <input type="text" id="appEmbarkation" placeholder="e.g. Frankfurt or Doha" oninput="syncAllData()" />
+                <input type="text" id="appEmbarkation" placeholder="e.g. Frankfurt or Zagreb" oninput="syncAllData()" />
               </div>
 
               <div class="form-group">
@@ -983,48 +965,35 @@
             <div id="step1Msg" class="alert-box"></div>
 
             <div class="step-nav-actions">
-              <button type="button" class="btn btn-outline" onclick="showView('overview')">← Back to Overview</button>
-              <button type="button" class="btn btn-primary" onclick="nextStep(1)">Save &amp; Continue →</button>
+              <button type="button" class="btn btn-outline" onclick="showView('overview')">← Overview</button>
+              <button type="button" class="btn btn-primary" onclick="nextStep(2)">Next: Traveler &amp; Passport →</button>
             </div>
           </div>
 
+          <!-- STEP 2 -->
           <div class="card step-panel" id="stepPanel2">
             <div class="card-header-title">Step 2 — Traveler &amp; Passport Information</div>
-            <div class="card-header-sub">Enter personal details exactly as shown on the traveler's passport.</div>
+            <div class="card-header-sub">Enter primary traveler details matching your passport.</div>
 
             <div class="form-grid">
               <div class="form-group">
-                <label for="appFirstName">Given / First Name <span class="req">*</span></label>
-                <input type="text" id="appFirstName" placeholder="e.g. Marko" oninput="syncAllData()" />
+                <label for="appFullName">Full Name (as in Passport) <span class="req">*</span></label>
+                <input type="text" id="appFullName" placeholder="e.g. Dorian Skutin" oninput="syncAllData()" />
               </div>
 
               <div class="form-group">
-                <label for="appLastName">Surname / Last Name <span class="req">*</span></label>
-                <input type="text" id="appLastName" placeholder="e.g. Horvat" oninput="syncAllData()" />
-              </div>
-
-              <div class="form-group">
-                <label for="appGender">Gender <span class="req">*</span></label>
-                <select id="appGender" onchange="syncAllData()">
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                  <option value="Other">Other</option>
-                </select>
+                <label for="appDob">Date of Birth <span class="req">*</span></label>
+                <input type="date" id="appDob" onchange="syncAllData()" />
               </div>
 
               <div class="form-group">
                 <label for="appNationality">Nationality <span class="req">*</span></label>
-                <select id="appNationality" onchange="onNationalityChange()"></select>
+                <select id="appNationality" onchange="syncNationalityToPhone(); syncAllData();"></select>
               </div>
 
               <div class="form-group">
-                <label for="appPassport">Passport Number <span class="req">*</span></label>
-                <input type="text" id="appPassport" placeholder="e.g. 123456789" oninput="syncAllData()" />
-              </div>
-
-              <div class="form-group">
-                <label for="appIssuingCountry">Passport Issuing Country <span class="req">*</span></label>
-                <select id="appIssuingCountry" onchange="syncAllData()"></select>
+                <label for="appPassportNo">Passport Number <span class="req">*</span></label>
+                <input type="text" id="appPassportNo" placeholder="e.g. 2838392030" oninput="syncAllData()" />
               </div>
 
               <div class="form-group">
@@ -1033,13 +1002,13 @@
               </div>
 
               <div class="form-group">
-                <label for="appEmail">Email Address <span class="req">*</span></label>
-                <input type="email" id="appEmail" placeholder="traveler@example.com" oninput="syncAllData()" />
+                <label for="appEmail">Email for Delivery <span class="req">*</span></label>
+                <input type="email" id="appEmail" placeholder="you@example.com" oninput="syncAllData()" />
               </div>
 
               <div class="form-group">
-                <label for="appCallingCode">Country Calling Code <span class="req">*</span></label>
-                <select id="appCallingCode" onchange="syncAllData()"></select>
+                <label for="appPhoneCode">Country Calling Code <span class="req">*</span></label>
+                <select id="appPhoneCode" onchange="syncAllData()"></select>
               </div>
 
               <div class="form-group">
@@ -1048,55 +1017,64 @@
               </div>
             </div>
 
-            <div id="passportValidityBox" class="alert-box"></div>
+            <div id="passportValidityMsg" class="alert-box"></div>
             <div id="step2Msg" class="alert-box"></div>
 
             <div class="step-nav-actions">
               <button type="button" class="btn btn-outline" onclick="goToStep(1)">← Previous</button>
-              <button type="button" class="btn btn-primary" onclick="nextStep(2)">Save &amp; Continue →</button>
+              <button type="button" class="btn btn-primary" onclick="nextStep(3)">Next: Accommodation &amp; Health →</button>
             </div>
           </div>
 
+          <!-- STEP 3 -->
           <div class="card step-panel" id="stepPanel3">
-            <div class="card-header-title">Step 3 — Accommodation in Thailand &amp; Health Declaration</div>
-            <div class="card-header-sub">Provide your stay location in Thailand and complete the health &amp; transit declaration.</div>
+            <div class="card-header-title">Step 3 — Accommodation &amp; Health Declaration</div>
+            <div class="card-header-sub">Provide your stay address in Thailand and confirm health &amp; accuracy declarations.</div>
 
             <div class="form-grid">
               <div class="form-group">
-                <label for="appAccomType">Accommodation Type <span class="req">*</span></label>
-                <select id="appAccomType" onchange="syncAllData()">
+                <label for="appStayType">Accommodation Type <span class="req">*</span></label>
+                <select id="appStayType" onchange="syncAllData()">
                   <option value="Hotel / Resort">Hotel / Resort</option>
-                  <option value="Condominium / Apartment">Condominium / Apartment</option>
-                  <option value="Friend or Family Residence">Friend or Family Residence</option>
-                  <option value="Hostel / Guesthouse">Hostel / Guesthouse</option>
+                  <option value="Serviced Apartment / Condo">Serviced Apartment / Condo</option>
+                  <option value="Private Residence / Friend">Private Residence / Friend</option>
+                  <option value="Guesthouse / Hostel">Guesthouse / Hostel</option>
                 </select>
               </div>
 
               <div class="form-group">
                 <label for="appProvince">Province in Thailand <span class="req">*</span></label>
-                <select id="appProvince" onchange="syncAllData()"></select>
+                <select id="appProvince" onchange="syncAllData()">
+                  <option value="Bangkok">Bangkok</option>
+                  <option value="Phuket">Phuket</option>
+                  <option value="Chiang Mai">Chiang Mai</option>
+                  <option value="Chonburi (Pattaya)">Chonburi (Pattaya)</option>
+                  <option value="Surat Thani (Koh Samui)">Surat Thani (Koh Samui)</option>
+                  <option value="Krabi">Krabi</option>
+                  <option value="Other Province">Other Province</option>
+                </select>
               </div>
 
               <div class="form-group full">
-                <label for="appHotelName">Hotel / Property / Host Name <span class="req">*</span></label>
-                <input type="text" id="appHotelName" placeholder="e.g. Chatrium Grand Bangkok" oninput="syncAllData()" />
+                <label for="appAddress">Hotel / Property Name &amp; Street Address in Thailand <span class="req">*</span></label>
+                <input type="text" id="appAddress" placeholder="e.g. Sukhumvit Soi 11, Khlong Toei Nuea, Watthana, Bangkok" oninput="syncAllData()" />
               </div>
 
               <div class="form-group full">
-                <label for="appAddress">Full Address in Thailand <span class="req">*</span></label>
-                <input type="text" id="appAddress" placeholder="Street, district, postal code, city" oninput="syncAllData()" />
+                <label for="appHealthCountries">Countries Visited in the Last 14 Days (Optional)</label>
+                <input type="text" id="appHealthCountries" placeholder="e.g. Croatia, Germany" oninput="syncAllData()" />
               </div>
             </div>
 
-            <div style="margin-top:18px;">
-              <label style="display:block; margin-bottom:8px;">Health &amp; Transit Declarations <span class="req">*</span></label>
+            <div style="margin-top:16px;">
               <label class="check-row">
-                <input type="checkbox" id="decl14Days" onchange="syncAllData()" />
-                <span style="font-size:13.5px;">I confirm I have declared any countries visited within the past 14 days prior to arrival in Thailand.</span>
+                <input type="checkbox" id="chkHealth" onchange="syncAllData()" />
+                <span>I confirm I am not experiencing fever, persistent cough, shortness of breath, or symptoms requiring quarantine upon arrival.</span>
               </label>
+
               <label class="check-row">
-                <input type="checkbox" id="declHealth" onchange="syncAllData()" />
-                <span style="font-size:13.5px;">I confirm that all information provided in this TDAC submission is accurate and complete.</span>
+                <input type="checkbox" id="chkAccuracy" onchange="syncAllData()" />
+                <span>I confirm that all passport, flight/entry, and accommodation details are accurate and match my travel documents.</span>
               </label>
             </div>
 
@@ -1104,64 +1082,65 @@
 
             <div class="step-nav-actions">
               <button type="button" class="btn btn-outline" onclick="goToStep(2)">← Previous</button>
-              <button type="button" class="btn btn-primary" onclick="nextStep(3)">Save &amp; Continue →</button>
+              <button type="button" class="btn btn-primary" onclick="nextStep(4)">Next: Speed &amp; Payment →</button>
             </div>
           </div>
 
+          <!-- STEP 4 -->
           <div class="card step-panel" id="stepPanel4">
-            <div id="checkoutSection">
-              <div class="card-header-title">Step 4 — Processing Speed &amp; Payment</div>
-              <div class="card-header-sub">Choose your processing speed and complete payment securely via Stripe Checkout.</div>
+            <div class="card-header-title">Step 4 — Processing Speed &amp; Payment</div>
+            <div class="card-header-sub">Choose your processing speed and complete payment securely via Stripe Checkout.</div>
 
-              <div class="speed-list" id="speedOptions">
-                <div class="speed-card selected" data-speed="standard" onclick="selectSpeed('standard')">
-                  <div>
-                    <span class="speed-badge">Standard Processing</span>
-                    <div class="speed-title">Standard — 2–3 Days</div>
-                    <div class="speed-desc">Standard review and TDAC submission delivery within 2–3 days.</div>
-                  </div>
-                  <div class="speed-price">
-                    <div class="main-p">100,00 €</div>
-                    <div class="sub-p">per traveler</div>
-                  </div>
+            <div class="speed-list" id="speedList">
+              <div class="speed-card" data-speed="standard" onclick="selectSpeed('standard')">
+                <div>
+                  <span class="speed-badge">Standard Processing</span>
+                  <div class="speed-title">Standard — 2–3 Days</div>
+                  <div class="speed-desc">Standard review and TDAC submission delivery within 2–3 days.</div>
                 </div>
-
-                <div class="speed-card" data-speed="fast" onclick="selectSpeed('fast')">
-                  <div>
-                    <span class="speed-badge">Fast Track · +20,00 €</span>
-                    <div class="speed-title">Fast — 24 Hours</div>
-                    <div class="speed-desc">Expedited queue with delivery within 24 hours.</div>
-                  </div>
-                  <div class="speed-price">
-                    <div class="main-p">120,00 €</div>
-                    <div class="sub-p">+20,00 € per traveler</div>
-                  </div>
-                </div>
-
-                <div class="speed-card" data-speed="ultra" onclick="selectSpeed('ultra')">
-                  <div>
-                    <span class="speed-badge">Ultra Fast VIP · +39,00 €</span>
-                    <div class="speed-title">Ultra Fast VIP — 15 Minutes</div>
-                    <div class="speed-desc">Top-priority immediate handling with 15-minute turnaround.</div>
-                  </div>
-                  <div class="speed-price">
-                    <div class="main-p">139,00 €</div>
-                    <div class="sub-p">+39,00 € per traveler</div>
-                  </div>
+                <div class="speed-price">
+                  <div class="main-p">100,00 €</div>
+                  <div class="sub-p">per traveler</div>
                 </div>
               </div>
 
-              <label style="display:block; margin-bottom:8px;">Preferred Payment Option (in Stripe Checkout) <span class="req">*</span></label>
-              <div class="method-grid" id="paymentMethods">
-                <button type="button" class="method-card selected" data-method="Google Pay" onclick="selectPaymentMethod('Google Pay')">
+              <div class="speed-card selected" data-speed="fast" onclick="selectSpeed('fast')">
+                <div>
+                  <span class="speed-badge">Fast Track · +20,00 €</span>
+                  <div class="speed-title">Fast — 24 Hours</div>
+                  <div class="speed-desc">Expedited queue with delivery within 24 hours.</div>
+                </div>
+                <div class="speed-price">
+                  <div class="main-p">120,00 €</div>
+                  <div class="sub-p">+20,00 € per traveler</div>
+                </div>
+              </div>
+
+              <div class="speed-card" data-speed="vip" onclick="selectSpeed('vip')">
+                <div>
+                  <span class="speed-badge">Ultra Fast VIP · +39,00 €</span>
+                  <div class="speed-title">Ultra Fast VIP — 15 Minutes</div>
+                  <div class="speed-desc">Top-priority immediate handling with 15-minute turnaround.</div>
+                </div>
+                <div class="speed-price">
+                  <div class="main-p">139,00 €</div>
+                  <div class="sub-p">+39,00 € per traveler</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:14px;">
+              <label>Preferred Payment Option (in Stripe Checkout) <span class="req">*</span></label>
+              <div class="method-grid" id="methodGrid">
+                <button type="button" class="method-card" data-method="Google Pay" onclick="selectPaymentMethod('Google Pay')">
                   <div class="method-name">G Pay · Google Pay</div>
                   <div class="method-sub">Available in Stripe Checkout</div>
                 </button>
-                <button type="button" class="method-card" data-method="Apple Pay" onclick="selectPaymentMethod('Apple Pay')">
+                <button type="button" class="method-card selected" data-method="Apple Pay" onclick="selectPaymentMethod('Apple Pay')">
                   <div class="method-name">Apple Pay</div>
                   <div class="method-sub">Available in Stripe Checkout</div>
                 </button>
-                <button type="button" class="method-card" data-method="Credit / Debit Card" onclick="selectPaymentMethod('Credit / Debit Card')">
+                <button type="button" class="method-card" data-method="Visa / Mastercard" onclick="selectPaymentMethod('Visa / Mastercard')">
                   <div class="method-name">Visa / Mastercard</div>
                   <div class="method-sub">Credit or debit card in EUR</div>
                 </button>
@@ -1170,61 +1149,29 @@
                   <div class="method-sub">EUR transfer options in Stripe</div>
                 </button>
               </div>
-
-              <div class="security-note">
-                <strong>Stripe Checkout &amp; Webhook Dispatch:</strong> Clicking below creates a real Stripe Checkout session and redirects you to Stripe. Once payment completes, Stripe sends <code>checkout.session.completed</code> to your backend webhook.
-              </div>
-
-              <div id="step4Msg" class="alert-box" style="margin-bottom:14px;"></div>
-
-              <button type="button" class="pay-cta-btn" id="payStripeBtn" onclick="completePaymentAndDispatch()">
-                <span class="pay-badge" id="payCtaBadge">G Pay</span>
-                <span id="payCtaText">Continue to Stripe Checkout — 100,00 €</span>
-              </button>
-
-              <div class="step-nav-actions">
-                <button type="button" class="btn btn-outline" onclick="goToStep(3)">← Previous</button>
-                <span class="field-hint">Redirected to Stripe Checkout</span>
-              </div>
             </div>
 
-            <div id="confirmationSection" class="hidden">
-              <div class="alert-box alert-ok" style="margin-top:0;" id="dispatchStatusBanner">
-                ✓ Payment Completed — TDAC Submission Sent
-              </div>
+            <div class="security-note">
+              <strong>Stripe Checkout &amp; Webhook Dispatch:</strong> Clicking below sends your application data to the checkout backend and redirects you to Stripe Checkout.
+            </div>
 
-              <div class="pass-box">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;">
-                  <div>
-                    <div style="font-size:11.5px; font-weight:800; color:#7C5814; text-transform:uppercase; letter-spacing:0.06em;">
-                      Thailand Digital Arrival Card · Reference Pass
-                    </div>
-                    <h3 style="font-size:22px; color:var(--navy); margin:4px 0;" id="passRefCode">TDAC-TH-000000</h3>
-                    <div class="field-hint" id="passMetaLine"></div>
-                  </div>
-                  <div class="qr-mock" title="TDAC Pass QR"></div>
-                </div>
+            <div id="checkoutMsg" class="alert-box"></div>
 
-                <hr style="border:none; border-top:1px dashed #D8C7A3; margin:16px 0;" />
+            <div style="margin-top:14px;">
+              <button type="button" class="pay-cta-btn" id="stripePayBtn" onclick="startStripeCheckout()">
+                <span class="pay-badge" id="stripeMethodBadge">Apple Pay</span>
+                <span id="stripePayLabel">Continue to Stripe Checkout — 120,00 €</span>
+              </button>
+            </div>
 
-                <div class="form-grid" style="gap:10px; font-size:13.5px;">
-                  <div><strong>Traveler:</strong> <span id="passTraveler">—</span></div>
-                  <div><strong>Passport:</strong> <span id="passPassport">—</span></div>
-                  <div><strong>Arrival Mode:</strong> <span id="passMode">—</span></div>
-                  <div><strong>Entry Point:</strong> <span id="passEntry">—</span></div>
-                  <div><strong>Arrival Date:</strong> <span id="passArrDate">—</span></div>
-                  <div><strong>Speed &amp; Total:</strong> <span id="passSpeedTotal">—</span></div>
-                </div>
-              </div>
-
-              <div class="step-nav-actions no-print">
-                <button type="button" class="btn btn-outline" onclick="window.print()">Print / Save PDF</button>
-                <button type="button" class="btn btn-primary" onclick="startNewApplication()">New Application</button>
-              </div>
+            <div class="step-nav-actions">
+              <button type="button" class="btn btn-outline" onclick="goToStep(3)">← Previous</button>
+              <span class="field-hint" id="checkoutStatusText">Ready for Stripe Checkout</span>
             </div>
           </div>
         </div>
 
+        <!-- SUMMARY SIDEBAR -->
         <aside class="card summary-sticky">
           <div class="card-header-title">Application Summary</div>
           <div class="card-header-sub">Live overview of your trip and EUR total.</div>
@@ -1232,17 +1179,17 @@
           <div class="sum-row"><span>Arrival Mode</span><span id="sumMode">Air</span></div>
           <div class="sum-row"><span>Entry Point</span><span id="sumEntry">—</span></div>
           <div class="sum-row"><span>Arrival Date</span><span id="sumArrival">—</span></div>
-          <div class="sum-row"><span>Traveler</span><span id="sumTraveler">—</span></div>
+          <div class="sum-row"><span>Traveler</span><span id="sumName">—</span></div>
           <div class="sum-row"><span>Nationality</span><span id="sumNationality">—</span></div>
           <div class="sum-row"><span>Passport No.</span><span id="sumPassport">—</span></div>
-          <div class="sum-row"><span>Speed</span><span id="sumSpeed">Standard (2–3 days)</span></div>
-          <div class="sum-row"><span>Payment</span><span id="sumPaymentMethod">Google Pay</span></div>
-          <div class="sum-row"><span>Travelers</span><span id="sumCount">1</span></div>
-          <div class="sum-row"><span>Unit Price</span><span id="sumUnitPrice">100,00 €</span></div>
+          <div class="sum-row"><span>Speed</span><span id="sumSpeed">Fast (24 hours)</span></div>
+          <div class="sum-row"><span>Payment</span><span id="sumPayment">Apple Pay</span></div>
+          <div class="sum-row"><span>Travelers</span><span id="sumTravelers">1</span></div>
+          <div class="sum-row"><span>Unit Price</span><span id="sumUnitPrice">120,00 €</span></div>
 
           <div class="sum-total">
             <span>Total (EUR)</span>
-            <span class="amount" id="sumTotal">100,00 €</span>
+            <span class="amount" id="sumTotalPrice">120,00 €</span>
           </div>
         </aside>
       </div>
@@ -1252,785 +1199,505 @@
   <footer>
     <div class="container footer-inner">
       <div>
-        <strong style="color:#FFFFFF;">THAI ENTRY PASS</strong> — TDAC Application Portal (thaientrypass.com)<br />
-        <span>Operated by Skutin prijevoz · Ulica Ivana Meštroviča 35, Sesvete, HR-10360 Zagreb, Croatia</span>
+        <div class="brand-title" style="color:#FFFFFF; margin-bottom:6px;">THAI ENTRY PASS</div>
+        <div>Guided Thailand Digital Arrival Card (TDAC) Submission Portal · Air, Land &amp; Sea</div>
       </div>
       <div>
-        <div>Air · Land · Sea Entry Points · Stripe Checkout</div>
-        <div style="margin-top:4px;">Support: <span id="footerContactEmail">support@thaientrypass.com</span></div>
+        <div>Payments processed in EUR via Stripe Checkout</div>
+        <div style="color:#94A3B8; margin-top:4px;">thaientrypass.com</div>
       </div>
     </div>
   </footer>
 
   <script>
-    const STORAGE_KEY = 'thai_entry_pass_state_v2';
-    const API_BASE_URL = 'https://thaientrypass-api.dorianskutin9256.workers.dev';
-    const CHECKOUT_SESSION_ENDPOINT = `${API_BASE_URL}/api/create-checkout-session`;
+    // Replace with your live Worker / backend endpoint if different:
+    const CHECKOUT_API_URL = "https://fragrant-dew-f025.workers.dev/api/create-checkout-session";
 
     const ENTRY_POINTS = {
       Air: [
-        'Bangkok — Suvarnabhumi Airport (BKK)',
-        'Bangkok — Don Mueang International Airport (DMK)',
-        'Phuket International Airport (HKT)',
-        'Chiang Mai International Airport (CNX)',
-        'Samui Airport / Koh Samui (USM)',
-        'Krabi International Airport (KBV)',
-        'U-Tapao Rayong-Pattaya International Airport (UTP)',
-        'Hat Yai International Airport (HDY)',
-        'Chiang Rai International Airport (CEI)',
-        'Surat Thani Airport (URT)',
-        'Udon Thani Airport (UTH)',
-        'Khon Kaen Airport (KKC)',
-        'Hua Hin Airport (HHQ)',
-        'Trang Airport (TST)',
-        'Nakhon Si Thammarat Airport (NST)',
-        'Mae Sot Airport (MAQ)'
+        "Bangkok — Suvarnabhumi Airport (BKK)",
+        "Bangkok — Don Mueang International Airport (DMK)",
+        "Phuket International Airport (HKT)",
+        "Chiang Mai International Airport (CNX)",
+        "Krabi International Airport (KBV)",
+        "Samui Airport (USM)",
+        "Utapao International Airport (UTP)"
       ],
       Land: [
-        'Aranyaprathet / Poipet Border Checkpoint (Sa Kaeo — Cambodia)',
-        'Nong Khai Friendship Bridge Checkpoint (Nong Khai — Laos)',
-        'Chiang Khong / Huay Xai Border Checkpoint (Chiang Rai — Laos)',
-        'Mukdahan / Savannakhet Bridge Checkpoint (Mukdahan — Laos)',
-        'Ubon Ratchathani / Chong Mek Border Checkpoint (Laos)',
-        'Mae Sai / Tachileik Border Checkpoint (Chiang Rai — Myanmar)',
-        'Mae Sot / Myawaddy Friendship Bridge (Tak — Myanmar)',
-        'Ranong / Kawthaung Land & River Crossing (Ranong — Myanmar)',
-        'Sadao / Bukit Kayu Hitam Border Checkpoint (Songkhla — Malaysia)',
-        'Padang Besar Border Checkpoint (Songkhla — Malaysia)',
-        'Betong Border Checkpoint (Yala — Malaysia)',
-        'Sungai Kolok Border Checkpoint (Narathiwat — Malaysia)',
-        'Hat Lek / Koh Kong Border Checkpoint (Trat — Cambodia)'
+        "Aranyaprathet / Poipet (Sa Kaeo)",
+        "Nong Khai Bridge (Nong Khai)",
+        "Sadao / Bukit Kayu Hitam (Songkhla)",
+        "Chiang Khong Bridge (Chiang Rai)",
+        "Mae Sai (Chiang Rai)",
+        "Mukdahan Bridge (Mukdahan)"
       ],
       Sea: [
-        'Laem Chabang International Port (Chonburi)',
-        'Bangkok Port / Klong Toei Port (Bangkok)',
-        'Phuket Deep Sea Port & Rassada Pier (Phuket)',
-        'Koh Samui Lipa Noi / Nathon Ferry Port (Surat Thani)',
-        'Koh Phangan Thong Sala Ferry Port (Surat Thani)',
-        'Koh Tao Mae Haad Pier (Surat Thani)',
-        'Krabi Klong Jilad / Ao Nang Pier (Krabi)',
-        'Koh Phi Phi Tonsai Pier (Krabi)',
-        'Pattaya Bali Hai Pier (Chonburi)',
-        'Ranong Andaman Club / Grand Andaman Pier (Ranong)',
-        'Satun / Tammalang Pier to Koh Lipe (Satun)'
+        "Laem Chabang Port (Chonburi)",
+        "Phuket Deep Sea Port (Phuket)",
+        "Na Thon / Lipa Noi Pier (Koh Samui)",
+        "Klong Yai / Koh Kong Ferry (Trat)",
+        "Satun / Tammalang Pier (Satun)"
       ]
     };
 
-    const THAI_PROVINCES = [
-      'Bangkok', 'Phuket', 'Chiang Mai', 'Chonburi (Pattaya)', 'Surat Thani (Koh Samui)',
-      'Krabi', 'Chiang Rai', 'Prachuap Khiri Khan (Hua Hin)', 'Songkhla (Hat Yai)',
-      'Phang Nga', 'Nong Khai', 'Sa Kaeo', 'Tak', 'Trat', 'Mukdahan', 'Satun',
-      'Ranong', 'Udon Thani', 'Khon Kaen', 'Nakhon Ratchasima', 'Ayutthaya', 'Other Province'
+    const COUNTRIES = [
+      { name: "Croatia", code: "+385" },
+      { name: "Germany", code: "+49" },
+      { name: "Austria", code: "+43" },
+      { name: "Slovenia", code: "+386" },
+      { name: "United Kingdom", code: "+44" },
+      { name: "United States", code: "+1" },
+      { name: "France", code: "+33" },
+      { name: "Italy", code: "+39" },
+      { name: "Spain", code: "+34" },
+      { name: "Netherlands", code: "+31" },
+      { name: "Switzerland", code: "+41" },
+      { name: "Sweden", code: "+46" },
+      { name: "Norway", code: "+47" },
+      { name: "Poland", code: "+48" },
+      { name: "Czechia", code: "+420" },
+      { name: "Hungary", code: "+36" },
+      { name: "Bosnia and Herzegovina", code: "+387" },
+      { name: "Serbia", code: "+381" },
+      { name: "Australia", code: "+61" },
+      { name: "Canada", code: "+1" },
+      { name: "Japan", code: "+81" },
+      { name: "South Korea", code: "+82" },
+      { name: "Singapore", code: "+65" },
+      { name: "Thailand", code: "+66" }
     ];
 
-    const WORLD_COUNTRIES = [
-      { name: 'Afghanistan', code: '+93' }, { name: 'Albania', code: '+355' }, { name: 'Algeria', code: '+213' },
-      { name: 'Andorra', code: '+376' }, { name: 'Angola', code: '+244' }, { name: 'Antigua and Barbuda', code: '+1' },
-      { name: 'Argentina', code: '+54' }, { name: 'Armenia', code: '+374' }, { name: 'Australia', code: '+61' },
-      { name: 'Austria', code: '+43' }, { name: 'Azerbaijan', code: '+994' }, { name: 'Bahamas', code: '+1' },
-      { name: 'Bahrain', code: '+973' }, { name: 'Bangladesh', code: '+880' }, { name: 'Barbados', code: '+1' },
-      { name: 'Belarus', code: '+375' }, { name: 'Belgium', code: '+32' }, { name: 'Belize', code: '+501' },
-      { name: 'Benin', code: '+229' }, { name: 'Bhutan', code: '+975' }, { name: 'Bolivia', code: '+591' },
-      { name: 'Bosnia and Herzegovina', code: '+387' }, { name: 'Botswana', code: '+267' }, { name: 'Brazil', code: '+55' },
-      { name: 'Brunei', code: '+673' }, { name: 'Bulgaria', code: '+359' }, { name: 'Burkina Faso', code: '+226' },
-      { name: 'Burundi', code: '+257' }, { name: 'Cabo Verde', code: '+238' }, { name: 'Cambodia', code: '+855' },
-      { name: 'Cameroon', code: '+237' }, { name: 'Canada', code: '+1' }, { name: 'Central African Republic', code: '+236' },
-      { name: 'Chad', code: '+235' }, { name: 'Chile', code: '+56' }, { name: 'China', code: '+86' },
-      { name: 'Colombia', code: '+57' }, { name: 'Comoros', code: '+269' }, { name: 'Congo (Congo-Brazzaville)', code: '+242' },
-      { name: 'Costa Rica', code: '+506' }, { name: 'Croatia', code: '+385' }, { name: 'Cuba', code: '+53' },
-      { name: 'Cyprus', code: '+357' }, { name: 'Czechia', code: '+420' }, { name: 'Democratic Republic of the Congo', code: '+243' },
-      { name: 'Denmark', code: '+45' }, { name: 'Djibouti', code: '+253' }, { name: 'Dominica', code: '+1' },
-      { name: 'Dominican Republic', code: '+1' }, { name: 'Ecuador', code: '+593' }, { name: 'Egypt', code: '+20' },
-      { name: 'El Salvador', code: '+503' }, { name: 'Equatorial Guinea', code: '+240' }, { name: 'Eritrea', code: '+291' },
-      { name: 'Estonia', code: '+372' }, { name: 'Eswatini', code: '+268' }, { name: 'Ethiopia', code: '+251' },
-      { name: 'Fiji', code: '+679' }, { name: 'Finland', code: '+358' }, { name: 'France', code: '+33' },
-      { name: 'Gabon', code: '+241' }, { name: 'Gambia', code: '+220' }, { name: 'Georgia', code: '+995' },
-      { name: 'Germany', code: '+49' }, { name: 'Ghana', code: '+233' }, { name: 'Greece', code: '+30' },
-      { name: 'Grenada', code: '+1' }, { name: 'Guatemala', code: '+502' }, { name: 'Guinea', code: '+224' },
-      { name: 'Guinea-Bissau', code: '+245' }, { name: 'Guyana', code: '+592' }, { name: 'Haiti', code: '+509' },
-      { name: 'Honduras', code: '+504' }, { name: 'Hungary', code: '+36' }, { name: 'Iceland', code: '+354' },
-      { name: 'India', code: '+91' }, { name: 'Indonesia', code: '+62' }, { name: 'Iran', code: '+98' },
-      { name: 'Iraq', code: '+964' }, { name: 'Ireland', code: '+353' }, { name: 'Israel', code: '+972' },
-      { name: 'Italy', code: '+39' }, { name: 'Jamaica', code: '+1' }, { name: 'Japan', code: '+81' },
-      { name: 'Jordan', code: '+962' }, { name: 'Kazakhstan', code: '+7' }, { name: 'Kenya', code: '+254' },
-      { name: 'Kiribati', code: '+686' }, { name: 'Kuwait', code: '+965' }, { name: 'Kyrgyzstan', code: '+996' },
-      { name: 'Laos', code: '+856' }, { name: 'Latvia', code: '+371' }, { name: 'Lebanon', code: '+961' },
-      { name: 'Lesotho', code: '+266' }, { name: 'Liberia', code: '+231' }, { name: 'Libya', code: '+218' },
-      { name: 'Liechtenstein', code: '+423' }, { name: 'Lithuania', code: '+370' }, { name: 'Luxembourg', code: '+352' },
-      { name: 'Madagascar', code: '+261' }, { name: 'Malawi', code: '+265' }, { name: 'Malaysia', code: '+60' },
-      { name: 'Maldives', code: '+960' }, { name: 'Mali', code: '+223' }, { name: 'Malta', code: '+356' },
-      { name: 'Marshall Islands', code: '+692' }, { name: 'Mauritania', code: '+222' }, { name: 'Mauritius', code: '+230' },
-      { name: 'Mexico', code: '+52' }, { name: 'Micronesia', code: '+691' }, { name: 'Moldova', code: '+373' },
-      { name: 'Monaco', code: '+377' }, { name: 'Mongolia', code: '+976' }, { name: 'Montenegro', code: '+382' },
-      { name: 'Morocco', code: '+212' }, { name: 'Mozambique', code: '+258' }, { name: 'Myanmar', code: '+95' },
-      { name: 'Namibia', code: '+264' }, { name: 'Nauru', code: '+674' }, { name: 'Nepal', code: '+977' },
-      { name: 'Netherlands', code: '+31' }, { name: 'New Zealand', code: '+64' }, { name: 'Nicaragua', code: '+505' },
-      { name: 'Niger', code: '+227' }, { name: 'Nigeria', code: '+234' }, { name: 'North Korea', code: '+850' },
-      { name: 'North Macedonia', code: '+389' }, { name: 'Norway', code: '+47' }, { name: 'Oman', code: '+968' },
-      { name: 'Pakistan', code: '+92' }, { name: 'Palau', code: '+680' }, { name: 'Palestine', code: '+970' },
-      { name: 'Panama', code: '+507' }, { name: 'Papua New Guinea', code: '+675' }, { name: 'Paraguay', code: '+595' },
-      { name: 'Peru', code: '+51' }, { name: 'Philippines', code: '+63' }, { name: 'Poland', code: '+48' },
-      { name: 'Portugal', code: '+351' }, { name: 'Qatar', code: '+974' }, { name: 'Romania', code: '+40' },
-      { name: 'Russia', code: '+7' }, { name: 'Rwanda', code: '+250' }, { name: 'Saint Kitts and Nevis', code: '+1' },
-      { name: 'Saint Lucia', code: '+1' }, { name: 'Saint Vincent and the Grenadines', code: '+1' },
-      { name: 'Samoa', code: '+685' }, { name: 'San Marino', code: '+378' }, { name: 'Sao Tome and Principe', code: '+239' },
-      { name: 'Saudi Arabia', code: '+966' }, { name: 'Senegal', code: '+221' }, { name: 'Serbia', code: '+381' },
-      { name: 'Seychelles', code: '+248' }, { name: 'Sierra Leone', code: '+232' }, { name: 'Singapore', code: '+65' },
-      { name: 'Slovakia', code: '+421' }, { name: 'Slovenia', code: '+386' }, { name: 'Solomon Islands', code: '+677' },
-      { name: 'Somalia', code: '+252' }, { name: 'South Africa', code: '+27' }, { name: 'South Korea', code: '+82' },
-      { name: 'South Sudan', code: '+211' }, { name: 'Spain', code: '+34' }, { name: 'Sri Lanka', code: '+94' },
-      { name: 'Sudan', code: '+249' }, { name: 'Suriname', code: '+597' }, { name: 'Sweden', code: '+46' },
-      { name: 'Switzerland', code: '+41' }, { name: 'Syria', code: '+963' }, { name: 'Taiwan', code: '+886' },
-      { name: 'Tajikistan', code: '+992' }, { name: 'Tanzania', code: '+255' }, { name: 'Thailand', code: '+66' },
-      { name: 'Timor-Leste', code: '+670' }, { name: 'Togo', code: '+228' }, { name: 'Tonga', code: '+676' },
-      { name: 'Trinidad and Tobago', code: '+1' }, { name: 'Tunisia', code: '+216' }, { name: 'Turkey', code: '+90' },
-      { name: 'Turkmenistan', code: '+993' }, { name: 'Tuvalu', code: '+688' }, { name: 'Uganda', code: '+256' },
-      { name: 'Ukraine', code: '+380' }, { name: 'United Arab Emirates', code: '+971' }, { name: 'United Kingdom', code: '+44' },
-      { name: 'United States', code: '+1' }, { name: 'Uruguay', code: '+598' }, { name: 'Uzbekistan', code: '+998' },
-      { name: 'Vanuatu', code: '+678' }, { name: 'Vatican City', code: '+379' }, { name: 'Venezuela', code: '+58' },
-      { name: 'Vietnam', code: '+84' }, { name: 'Yemen', code: '+967' }, { name: 'Zambia', code: '+260' },
-      { name: 'Zimbabwe', code: '+263' }
-    ];
-
-    const SPEED_CONFIG = {
-      standard: { label: 'Standard (2–3 days)', shortLabel: 'Standard', price: 100 },
-      fast: { label: 'Fast (24 hours)', shortLabel: 'Fast', price: 120 },
-      ultra: { label: 'Ultra Fast VIP (15 minutes)', shortLabel: 'Ultra Fast VIP', price: 139 }
+    const SPEEDS = {
+      standard: { label: "Standard (2–3 days)", unitPrice: 100 },
+      fast: { label: "Fast (24 hours)", unitPrice: 120 },
+      vip: { label: "Ultra Fast VIP (15 minutes)", unitPrice: 139 }
     };
 
-    const defaultState = {
-      arrivalMode: 'Air',
-      entryPoint: ENTRY_POINTS.Air[0],
-      arrivalDate: '',
-      departureDate: '',
-      flightNumber: '',
-      embarkation: '',
-      embarkCountry: 'Germany',
-      purpose: 'Holiday / Tourism',
-      travelerCount: 1,
-      firstName: '',
-      lastName: '',
-      gender: 'Male',
-      nationality: 'Croatia',
-      passportNumber: '',
-      issuingCountry: 'Croatia',
-      passportExpiry: '',
-      email: '',
-      callingCode: '+385',
-      phone: '',
-      accomType: 'Hotel / Resort',
-      province: 'Bangkok',
-      hotelName: '',
-      address: '',
-      decl14Days: false,
-      declHealth: false,
-      speed: 'standard',
-      paymentMethod: 'Google Pay',
-      paid: false,
-      refCode: ''
+    const state = {
+      mode: "Air",
+      speed: "fast",
+      paymentMethod: "Apple Pay",
+      currentStep: 1
     };
 
-    let state = { ...defaultState };
-    let currentStep = 1;
-
-    function byId(id) { return document.getElementById(id); }
-    function formatEur(val) { return Number(val || 0).toFixed(2).replace('.', ',') + ' €'; }
-
-    function initSelects() {
-      const countSel = byId('appTravelerCount');
-      if (countSel) {
-        countSel.innerHTML = '';
-        for (let i = 1; i <= 10; i++) {
-          const opt = document.createElement('option');
-          opt.value = String(i);
-          opt.textContent = i === 1 ? '1 Traveler' : `${i} Travelers`;
-          countSel.appendChild(opt);
-        }
-      }
-
-      const provSel = byId('appProvince');
-      if (provSel) {
-        provSel.innerHTML = '';
-        THAI_PROVINCES.forEach(p => {
-          const opt = document.createElement('option');
-          opt.value = p;
-          opt.textContent = p;
-          provSel.appendChild(opt);
-        });
-      }
-
-      const callSel = byId('appCallingCode');
-      if (callSel) {
-        const codes = Array.from(new Set(WORLD_COUNTRIES.map(c => c.code))).sort((a, b) => {
-          return parseInt(a.replace('+', ''), 10) - parseInt(b.replace('+', ''), 10);
-        });
-        callSel.innerHTML = '';
-        codes.forEach(code => {
-          const matching = WORLD_COUNTRIES.filter(c => c.code === code).map(c => c.name).slice(0, 2).join(', ');
-          const opt = document.createElement('option');
-          opt.value = code;
-          opt.textContent = `${code} (${matching})`;
-          callSel.appendChild(opt);
-        });
-      }
-
-      populateEntryPointSelects();
-      populateCountrySelects('');
+    function formatEur(val) {
+      return Number(val || 0).toFixed(2).replace(".", ",") + " €";
     }
 
-    function populateEntryPointSelects() {
-      const mode = state.arrivalMode || 'Air';
-      const list = ENTRY_POINTS[mode] || ENTRY_POINTS.Air;
+    function showView(view) {
+      const ov = document.getElementById("viewOverview");
+      const app = document.getElementById("viewApplication");
+      const navOv = document.getElementById("navOverview");
+      const navApp = document.getElementById("navApplication");
+      const navFaq = document.getElementById("navFaq");
 
-      const heroSel = byId('heroEntryPoint');
-      const appSel = byId('appAirport');
-      const heroLbl = byId('heroEntryLabel');
-      const appLbl = byId('appEntryLabel');
-      const trLbl = byId('appTransportLabel');
-      const trInp = byId('appFlight');
-      const emLbl = byId('appEmbarkLabel');
-      const emInp = byId('appEmbarkation');
-
-      if (mode === 'Air') {
-        if (heroLbl) heroLbl.textContent = 'Thai Airport of Arrival';
-        if (appLbl) appLbl.innerHTML = 'Thai Airport of Arrival <span class="req">*</span>';
-        if (trLbl) trLbl.innerHTML = 'Flight Number <span class="req">*</span>';
-        if (trInp) trInp.placeholder = 'e.g. TG921 or QR830';
-        if (emLbl) emLbl.innerHTML = 'City of Embarkation <span class="req">*</span>';
-        if (emInp) emInp.placeholder = 'e.g. Frankfurt or Doha';
-      } else if (mode === 'Land') {
-        if (heroLbl) heroLbl.textContent = 'Thai Land Border Checkpoint';
-        if (appLbl) appLbl.innerHTML = 'Thai Land Border Checkpoint <span class="req">*</span>';
-        if (trLbl) trLbl.innerHTML = 'Bus / Vehicle / Train Reference <span class="req">*</span>';
-        if (trInp) trInp.placeholder = 'e.g. BUS-402 or Car Plate';
-        if (emLbl) emLbl.innerHTML = 'Departure City / Border Town <span class="req">*</span>';
-        if (emInp) emInp.placeholder = 'e.g. Poipet or Vientiane';
+      if (view === "application") {
+        ov.classList.add("hidden");
+        app.classList.remove("hidden");
+        navOv.classList.remove("active");
+        navApp.classList.add("active");
+        navFaq.classList.remove("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
-        if (heroLbl) heroLbl.textContent = 'Thai Sea / Ferry Port of Arrival';
-        if (appLbl) appLbl.innerHTML = 'Thai Sea / Ferry Port of Arrival <span class="req">*</span>';
-        if (trLbl) trLbl.innerHTML = 'Vessel / Ferry Name or Number <span class="req">*</span>';
-        if (trInp) trInp.placeholder = 'e.g. Lomprayah Ferry 02';
-        if (emLbl) emLbl.innerHTML = 'Departure Port / Island <span class="req">*</span>';
-        if (emInp) emInp.placeholder = 'e.g. Koh Lipe or Langkawi';
-      }
-
-      if (!list.includes(state.entryPoint)) {
-        state.entryPoint = list[0];
-      }
-
-      [heroSel, appSel].forEach(sel => {
-        if (!sel) return;
-        sel.innerHTML = '';
-        list.forEach(item => {
-          const opt = document.createElement('option');
-          opt.value = item;
-          opt.textContent = item;
-          if (item === state.entryPoint) opt.selected = true;
-          sel.appendChild(opt);
-        });
-      });
-    }
-
-    function populateCountrySelects(filterText) {
-      const q = (filterText || '').trim().toLowerCase();
-      const filtered = WORLD_COUNTRIES.filter(c => c.name.toLowerCase().includes(q));
-      const listToUse = filtered.length > 0 ? filtered : WORLD_COUNTRIES;
-
-      const targets = [
-        { id: 'heroNationality', val: state.nationality },
-        { id: 'appNationality', val: state.nationality },
-        { id: 'appIssuingCountry', val: state.issuingCountry },
-        { id: 'appEmbarkCountry', val: state.embarkCountry }
-      ];
-
-      targets.forEach(t => {
-        const el = byId(t.id);
-        if (!el) return;
-        el.innerHTML = '';
-        listToUse.forEach(c => {
-          const opt = document.createElement('option');
-          opt.value = c.name;
-          opt.textContent = `${c.name} (${c.code})`;
-          if (c.name === t.val) opt.selected = true;
-          el.appendChild(opt);
-        });
-        if (!el.value && listToUse[0]) {
-          el.value = listToUse[0].name;
-        }
-      });
-    }
-
-    function selectArrivalMode(mode) {
-      state.arrivalMode = mode;
-      state.entryPoint = (ENTRY_POINTS[mode] && ENTRY_POINTS[mode][0]) || '';
-      document.querySelectorAll('#heroModePills .mode-pill, #appModePills .mode-pill').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-mode') === mode);
-      });
-      populateEntryPointSelects();
-      syncAllData();
-    }
-
-    function syncFromHero() {
-      const hEntry = byId('heroEntryPoint');
-      const hNat = byId('heroNationality');
-      if (hEntry && hEntry.value) state.entryPoint = hEntry.value;
-      if (hNat && hNat.value) {
-        state.nationality = hNat.value;
-        const found = WORLD_COUNTRIES.find(c => c.name === state.nationality);
-        if (found) state.callingCode = found.code;
-      }
-      applyStateToInputs();
-      updateSummary();
-      saveState();
-    }
-
-    function startFromHero() {
-      syncFromHero();
-      showView('application');
-      goToStep(1);
-    }
-
-    function onNationalityChange() {
-      const natSel = byId('appNationality');
-      if (natSel && natSel.value) {
-        state.nationality = natSel.value;
-        const found = WORLD_COUNTRIES.find(c => c.name === state.nationality);
-        if (found) {
-          state.callingCode = found.code;
-          const callSel = byId('appCallingCode');
-          if (callSel) callSel.value = found.code;
-        }
+        app.classList.add("hidden");
+        ov.classList.remove("hidden");
+        navApp.classList.remove("active");
+        navOv.classList.add("active");
+        navFaq.classList.remove("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
       syncAllData();
-    }
-
-    function syncAllData() {
-      const readVal = (id, fallback) => {
-        const el = byId(id);
-        return el ? el.value : fallback;
-      };
-      const readChk = (id) => {
-        const el = byId(id);
-        return el ? Boolean(el.checked) : false;
-      };
-
-      state.entryPoint = readVal('appAirport', state.entryPoint);
-      state.arrivalDate = readVal('appArrivalDate', state.arrivalDate);
-      state.departureDate = readVal('appDepartureDate', state.departureDate);
-      state.flightNumber = readVal('appFlight', state.flightNumber);
-      state.embarkation = readVal('appEmbarkation', state.embarkation);
-      state.embarkCountry = readVal('appEmbarkCountry', state.embarkCountry);
-      state.purpose = readVal('appPurpose', state.purpose);
-      state.travelerCount = Math.max(1, Math.min(10, parseInt(readVal('appTravelerCount', state.travelerCount), 10) || 1));
-
-      state.firstName = readVal('appFirstName', state.firstName);
-      state.lastName = readVal('appLastName', state.lastName);
-      state.gender = readVal('appGender', state.gender);
-      state.nationality = readVal('appNationality', state.nationality);
-      state.passportNumber = readVal('appPassport', state.passportNumber);
-      state.issuingCountry = readVal('appIssuingCountry', state.issuingCountry);
-      state.passportExpiry = readVal('appPassportExpiry', state.passportExpiry);
-      state.email = readVal('appEmail', state.email);
-      state.callingCode = readVal('appCallingCode', state.callingCode);
-      state.phone = readVal('appPhone', state.phone);
-
-      state.accomType = readVal('appAccomType', state.accomType);
-      state.province = readVal('appProvince', state.province);
-      state.hotelName = readVal('appHotelName', state.hotelName);
-      state.address = readVal('appAddress', state.address);
-      state.decl14Days = readChk('decl14Days');
-      state.declHealth = readChk('declHealth');
-
-      updateSummary();
-      saveState();
-    }
-
-    function applyStateToInputs() {
-      const setVal = (id, v) => {
-        const el = byId(id);
-        if (el && v !== undefined && v !== null) el.value = v;
-      };
-      const setChk = (id, v) => {
-        const el = byId(id);
-        if (el) el.checked = Boolean(v);
-      };
-
-      document.querySelectorAll('#heroModePills .mode-pill, #appModePills .mode-pill').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-mode') === state.arrivalMode);
-      });
-
-      setVal('heroEntryPoint', state.entryPoint);
-      setVal('appAirport', state.entryPoint);
-      setVal('heroNationality', state.nationality);
-      setVal('appNationality', state.nationality);
-      setVal('appArrivalDate', state.arrivalDate);
-      setVal('appDepartureDate', state.departureDate);
-      setVal('appFlight', state.flightNumber);
-      setVal('appEmbarkation', state.embarkation);
-      setVal('appEmbarkCountry', state.embarkCountry);
-      setVal('appPurpose', state.purpose);
-      setVal('appTravelerCount', String(state.travelerCount));
-
-      setVal('appFirstName', state.firstName);
-      setVal('appLastName', state.lastName);
-      setVal('appGender', state.gender);
-      setVal('appPassport', state.passportNumber);
-      setVal('appIssuingCountry', state.issuingCountry);
-      setVal('appPassportExpiry', state.passportExpiry);
-      setVal('appEmail', state.email);
-      setVal('appCallingCode', state.callingCode);
-      setVal('appPhone', state.phone);
-
-      setVal('appAccomType', state.accomType);
-      setVal('appProvince', state.province);
-      setVal('appHotelName', state.hotelName);
-      setVal('appAddress', state.address);
-      setChk('decl14Days', state.decl14Days);
-      setChk('declHealth', state.declHealth);
-
-      document.querySelectorAll('#speedOptions .speed-card').forEach(card => {
-        card.classList.toggle('selected', card.getAttribute('data-speed') === state.speed);
-      });
-
-      selectPaymentMethod(state.paymentMethod || 'Google Pay', false);
-
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('payment') === 'success') {
-        state.paid = true;
-        if (!state.refCode) state.refCode = `TDAC-TH-${Math.floor(100000 + Math.random() * 900000)}`;
-        saveState();
-      } else if (params.get('payment') === 'cancelled') {
-        showMessage('step4Msg', 'error', 'Stripe Checkout was cancelled. No payment was charged.');
-        goToStep(4);
-      }
-
-      if (state.paid && state.refCode) {
-        renderConfirmationPass(true);
-      } else {
-        const cSec = byId('confirmationSection');
-        const pSec = byId('checkoutSection');
-        if (cSec) cSec.classList.add('hidden');
-        if (pSec) pSec.classList.remove('hidden');
-      }
-    }
-
-    function updateSummary() {
-      const sp = SPEED_CONFIG[state.speed] || SPEED_CONFIG.standard;
-      const count = state.travelerCount || 1;
-      const total = sp.price * count;
-      const fullName = [state.firstName, state.lastName].filter(Boolean).join(' ') || '—';
-
-      const setText = (id, txt) => {
-        const el = byId(id);
-        if (el) el.textContent = txt;
-      };
-
-      setText('sumMode', state.arrivalMode || 'Air');
-      setText('sumEntry', state.entryPoint || '—');
-      setText('sumArrival', state.arrivalDate || '—');
-      setText('sumTraveler', fullName);
-      setText('sumNationality', state.nationality || '—');
-      setText('sumPassport', state.passportNumber || '—');
-      setText('sumSpeed', sp.label);
-      setText('sumPaymentMethod', state.paymentMethod || 'Google Pay');
-      setText('sumCount', String(count));
-      setText('sumUnitPrice', formatEur(sp.price));
-      setText('sumTotal', formatEur(total));
-      setText('payCtaText', `Continue to Stripe Checkout — ${formatEur(total)}`);
-    }
-
-    function selectPaymentMethod(methodName, shouldSave = true) {
-      state.paymentMethod = methodName;
-      document.querySelectorAll('#paymentMethods .method-card').forEach(btn => {
-        btn.classList.toggle('selected', btn.getAttribute('data-method') === methodName);
-      });
-      const badge = byId('payCtaBadge');
-      if (badge) {
-        if (methodName === 'Google Pay') badge.textContent = 'G Pay';
-        else if (methodName === 'Apple Pay') badge.textContent = 'Apple Pay';
-        else if (methodName === 'Credit / Debit Card') badge.textContent = 'CARD';
-        else badge.textContent = 'SEPA';
-      }
-      updateSummary();
-      if (shouldSave) saveState();
-    }
-
-    function checkPassportValidity() {
-      const box = byId('passportValidityBox');
-      if (!box) return true;
-      box.className = 'alert-box';
-      box.textContent = '';
-
-      if (!state.passportExpiry) return true;
-
-      const expDate = new Date(state.passportExpiry + 'T00:00:00');
-      const refDate = state.arrivalDate ? new Date(state.arrivalDate + 'T00:00:00') : new Date();
-      if (isNaN(expDate.getTime()) || isNaN(refDate.getTime())) return true;
-
-      const minValidDate = new Date(refDate.getTime());
-      minValidDate.setMonth(minValidDate.getMonth() + 6);
-
-      if (expDate < minValidDate) {
-        box.className = 'alert-box alert-warn';
-        box.textContent = 'Note: Passport expiry date has less than 6 months remaining from your arrival date.';
-        return false;
-      }
-
-      box.className = 'alert-box alert-ok';
-      box.textContent = 'Passport expiry meets the 6-month validity window from arrival.';
-      return true;
-    }
-
-    function showMessage(id, type, msg) {
-      const el = byId(id);
-      if (!el) return;
-      el.className = 'alert-box ' + (type === 'error' ? 'alert-danger' : 'alert-ok');
-      el.textContent = msg;
-    }
-
-    function clearMessage(id) {
-      const el = byId(id);
-      if (!el) return;
-      el.className = 'alert-box';
-      el.textContent = '';
-    }
-
-    function validateStep(stepNum) {
-      syncAllData();
-      if (stepNum === 1) {
-        clearMessage('step1Msg');
-        if (!state.entryPoint || !state.arrivalDate || !state.departureDate || !state.flightNumber.trim() || !state.embarkation.trim()) {
-          showMessage('step1Msg', 'error', 'Please fill in all required arrival, checkpoint, date, and transport fields.');
-          return false;
-        }
-        if (state.departureDate < state.arrivalDate) {
-          showMessage('step1Msg', 'error', 'Departure date cannot be earlier than arrival date.');
-          return false;
-        }
-        return true;
-      }
-
-      if (stepNum === 2) {
-        clearMessage('step2Msg');
-        if (!state.firstName.trim() || !state.lastName.trim() || !state.passportNumber.trim() || !state.passportExpiry || !state.email.trim() || !state.phone.trim()) {
-          showMessage('step2Msg', 'error', 'Please complete all required traveler, passport, email, and phone fields.');
-          return false;
-        }
-        if (!state.email.includes('@')) {
-          showMessage('step2Msg', 'error', 'Please enter a valid email address.');
-          return false;
-        }
-        return true;
-      }
-
-      if (stepNum === 3) {
-        clearMessage('step3Msg');
-        if (!state.hotelName.trim() || !state.address.trim()) {
-          showMessage('step3Msg', 'error', 'Please enter your accommodation name and full address in Thailand.');
-          return false;
-        }
-        if (!state.decl14Days || !state.declHealth) {
-          showMessage('step3Msg', 'error', 'Please check both declaration boxes before continuing.');
-          return false;
-        }
-        return true;
-      }
-
-      return true;
-    }
-
-    function nextStep(fromStep) {
-      if (validateStep(fromStep)) {
-        goToStep(fromStep + 1);
-      }
-    }
-
-    function goToStep(stepNum) {
-      currentStep = Math.max(1, Math.min(4, stepNum));
-      for (let i = 1; i <= 4; i++) {
-        const panel = byId('stepPanel' + i);
-        const tab = byId('stepTab' + i);
-        if (panel) panel.classList.toggle('active', i === currentStep);
-        if (tab) {
-          tab.classList.toggle('active', i === currentStep);
-          tab.classList.toggle('done', i < currentStep);
-        }
-      }
-      const bar = byId('progressBar');
-      if (bar) bar.style.width = (currentStep * 25) + '%';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function selectSpeed(speedKey) {
-      if (!SPEED_CONFIG[speedKey]) return;
-      state.speed = speedKey;
-      document.querySelectorAll('#speedOptions .speed-card').forEach(card => {
-        card.classList.toggle('selected', card.getAttribute('data-speed') === speedKey);
-      });
-      clearMessage('step4Msg');
-      updateSummary();
-      saveState();
-    }
-
-    async function completePaymentAndDispatch() {
-      syncAllData();
-      clearMessage('step4Msg');
-
-      if (!validateStep(1) || !validateStep(2) || !validateStep(3)) {
-        showMessage('step4Msg', 'error', 'Please complete all required fields in Steps 1–3 before continuing to payment.');
-        return;
-      }
-
-      const btn = byId('payStripeBtn');
-      const originalText = byId('payCtaText')?.textContent || 'Continue to Stripe Checkout';
-      if (btn) btn.disabled = true;
-      if (byId('payCtaText')) byId('payCtaText').textContent = 'Redirecting to Stripe Checkout...';
-
-      const refCode = state.refCode || `TDAC-TH-${Math.floor(100000 + Math.random() * 900000)}`;
-      state.refCode = refCode;
-      saveState();
-
-      const sp = SPEED_CONFIG[state.speed] || SPEED_CONFIG.standard;
-      const count = state.travelerCount || 1;
-
-      const payload = {
-        referenceCode: refCode,
-        paymentMethod: state.paymentMethod,
-        travelerCount: count,
-        unitAmountEur: sp.price,
-        totalAmountEur: sp.price * count,
-        speed: state.speed,
-        application: { ...state }
-      };
-
-      try {
-        const res = await fetch(CHECKOUT_SESSION_ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-
-        if (!res.ok || !data.url) {
-          throw new Error(data.error || 'Failed to create Stripe Checkout session.');
-        }
-
-        window.location.href = data.url;
-      } catch (err) {
-        if (btn) btn.disabled = false;
-        if (byId('payCtaText')) byId('payCtaText').textContent = originalText;
-        showMessage('step4Msg', 'error', `Stripe Checkout error: ${err.message}`);
-      }
-    }
-
-    function renderConfirmationPass(dispatchedToBackend = false) {
-      const sp = SPEED_CONFIG[state.speed] || SPEED_CONFIG.standard;
-      const total = sp.price * (state.travelerCount || 1);
-
-      const banner = byId('dispatchStatusBanner');
-      if (banner) {
-        banner.textContent = dispatchedToBackend
-          ? '✓ Payment Completed — Webhook Triggered & Dispatch Processed'
-          : '✓ Payment Completed';
-      }
-
-      const setText = (id, v) => {
-        const el = byId(id);
-        if (el) el.textContent = v;
-      };
-
-      setText('passRefCode', state.refCode || 'TDAC-TH-000000');
-      setText('passMetaLine', `Method: ${state.paymentMethod || 'Stripe'} · ${sp.label}`);
-      setText('passTraveler', [state.firstName, state.lastName].filter(Boolean).join(' ') || '—');
-      setText('passPassport', state.passportNumber || '—');
-      setText('passMode', state.arrivalMode || 'Air');
-      setText('passEntry', state.entryPoint || '—');
-      setText('passArrDate', state.arrivalDate || '—');
-      setText('passSpeedTotal', `${sp.shortLabel} (${formatEur(total)})`);
-
-      const pSec = byId('checkoutSection');
-      const cSec = byId('confirmationSection');
-      if (pSec) pSec.classList.add('hidden');
-      if (cSec) cSec.classList.remove('hidden');
-    }
-
-    function startNewApplication() {
-      state = { ...defaultState, entryPoint: ENTRY_POINTS.Air[0] };
-      localStorage.removeItem(STORAGE_KEY);
-      if (window.location.search) {
-        window.history.replaceState({}, '', window.location.pathname);
-      }
-      applyStateToInputs();
-      updateSummary();
-      goToStep(1);
-    }
-
-    function resetApplicationConfirm() {
-      startNewApplication();
-      showMessage('step1Msg', 'ok', 'Application form has been reset.');
-    }
-
-    function showView(viewName) {
-      const ov = byId('viewOverview');
-      const app = byId('viewApplication');
-      const navOv = byId('navOverview');
-      const navApp = byId('navApplication');
-      const navFaq = byId('navFaq');
-
-      if (viewName === 'application') {
-        if (ov) ov.classList.add('hidden');
-        if (app) app.classList.remove('hidden');
-        if (navOv) navOv.classList.remove('active');
-        if (navApp) navApp.classList.add('active');
-        if (navFaq) navFaq.classList.remove('active');
-      } else {
-        if (app) app.classList.add('hidden');
-        if (ov) ov.classList.remove('hidden');
-        if (navApp) navApp.classList.remove('active');
-        if (navOv) navOv.classList.add('active');
-        if (navFaq) navFaq.classList.remove('active');
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function goToFaq() {
-      showView('overview');
+      showView("overview");
       setTimeout(() => {
-        const faq = byId('faqSection');
-        if (faq) faq.scrollIntoView({ behavior: 'smooth' });
+        const el = document.getElementById("faqSection");
+        if (el) el.scrollIntoView({ behavior: "smooth" });
       }, 60);
     }
 
     function toggleFaq(btn) {
-      const item = btn.closest('.faq-item');
-      if (item) item.classList.toggle('open');
+      const item = btn.closest(".faq-item");
+      if (item) item.classList.toggle("open");
     }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+    function selectArrivalMode(mode) {
+      state.mode = mode;
+
+      document.querySelectorAll("#heroModePills .mode-pill, #appModePills .mode-pill").forEach((el) => {
+        el.classList.toggle("active", el.getAttribute("data-mode") === mode);
+      });
+
+      const entryLabel = mode === "Air"
+        ? "Thai Airport of Arrival"
+        : mode === "Land"
+          ? "Land Border Checkpoint"
+          : "Sea / Ferry Port of Arrival";
+
+      document.getElementById("heroEntryLabel").textContent = entryLabel;
+      document.getElementById("appEntryLabel").innerHTML = entryLabel + ' <span class="req">*</span>';
+      document.getElementById("appTransportLabel").innerHTML =
+        (mode === "Air" ? "Flight Number" : mode === "Land" ? "Vehicle / Bus / Train No." : "Vessel / Ferry Name") +
+        ' <span class="req">*</span>';
+      document.getElementById("appEmbarkLabel").innerHTML =
+        (mode === "Air" ? "City of Embarkation" : "Departure City / Border Town") +
+        ' <span class="req">*</span>';
+
+      const points = ENTRY_POINTS[mode] || ENTRY_POINTS.Air;
+      const heroSel = document.getElementById("heroEntryPoint");
+      const appSel = document.getElementById("appAirport");
+      const prevAppVal = appSel.value;
+
+      const optionsHtml = points.map((p) => `<option value="${p}">${p}</option>`).join("");
+      heroSel.innerHTML = optionsHtml;
+      appSel.innerHTML = optionsHtml;
+
+      if (points.includes(prevAppVal)) {
+        heroSel.value = prevAppVal;
+        appSel.value = prevAppVal;
+      }
+
+      syncAllData();
     }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state = { ...defaultState, ...parsed };
-        }
-      } catch (e) {
-        state = { ...defaultState };
+    function populateCountrySelects(filterText = "") {
+      const q = (filterText || "").trim().toLowerCase();
+      const filtered = COUNTRIES.filter((c) => !q || c.name.toLowerCase().includes(q));
+      const list = filtered.length ? filtered : COUNTRIES;
+
+      const heroNat = document.getElementById("heroNationality");
+      const appNat = document.getElementById("appNationality");
+      const appEmb = document.getElementById("appEmbarkCountry");
+      const codeSel = document.getElementById("appPhoneCode");
+
+      const prevNat = appNat.value || "Croatia";
+      const prevEmb = appEmb.value || "Croatia";
+
+      const countryOptions = list.map((c) => `<option value="${c.name}">${c.name}</option>`).join("");
+      heroNat.innerHTML = countryOptions;
+      appNat.innerHTML = countryOptions;
+
+      const allCountryOptions = COUNTRIES.map((c) => `<option value="${c.name}">${c.name}</option>`).join("");
+      appEmb.innerHTML = allCountryOptions;
+
+      const uniqueCodes = [...new Set(COUNTRIES.map((c) => c.code))];
+      codeSel.innerHTML = uniqueCodes.map((code) => `<option value="${code}">${code}</option>`).join("");
+
+      if (list.some((c) => c.name === prevNat)) {
+        heroNat.value = prevNat;
+        appNat.value = prevNat;
+      } else {
+        heroNat.value = list[0].name;
+        appNat.value = list[0].name;
+      }
+
+      appEmb.value = COUNTRIES.some((c) => c.name === prevEmb) ? prevEmb : "Croatia";
+      syncNationalityToPhone();
+      syncAllData();
+    }
+
+    function syncNationalityToPhone() {
+      const natName = document.getElementById("appNationality").value;
+      const found = COUNTRIES.find((c) => c.name === natName);
+      if (found) {
+        document.getElementById("appPhoneCode").value = found.code;
       }
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      initSelects();
-      applyStateToInputs();
-      updateSummary();
-      checkPassportValidity();
-    });
+    function syncFromHero() {
+      document.getElementById("appAirport").value = document.getElementById("heroEntryPoint").value;
+      document.getElementById("appNationality").value = document.getElementById("heroNationality").value;
+      syncNationalityToPhone();
+      syncAllData();
+    }
+
+    function startFromHero() {
+      syncFromHero();
+      showView("application");
+      goToStep(1);
+    }
+
+    function populateTravelers() {
+      const sel = document.getElementById("appTravelerCount");
+      let html = "";
+      for (let i = 1; i <= 10; i++) {
+        html += `<option value="${i}">${i} ${i === 1 ? "Traveler" : "Travelers"}</option>`;
+      }
+      sel.innerHTML = html;
+      sel.value = "1";
+    }
+
+    function goToStep(stepNum) {
+      state.currentStep = stepNum;
+
+      for (let i = 1; i <= 4; i++) {
+        const panel = document.getElementById("stepPanel" + i);
+        const tab = document.getElementById("stepTab" + i);
+        panel.classList.toggle("active", i === stepNum);
+        tab.classList.toggle("active", i === stepNum);
+        tab.classList.toggle("done", i < stepNum);
+      }
+
+      document.getElementById("progressBar").style.width = (stepNum * 25) + "%";
+      syncAllData();
+    }
+
+    function showBoxMsg(id, type, text) {
+      const box = document.getElementById(id);
+      if (!box) return;
+      if (!text) {
+        box.className = "alert-box";
+        box.textContent = "";
+        return;
+      }
+      box.className = "alert-box " + (type === "danger" ? "alert-danger" : type === "warn" ? "alert-warn" : "alert-ok");
+      box.textContent = text;
+    }
+
+    function validateStep(stepNum) {
+      if (stepNum === 1) {
+        const arr = document.getElementById("appArrivalDate").value.trim();
+        const dep = document.getElementById("appDepartureDate").value.trim();
+        const flight = document.getElementById("appFlight").value.trim();
+        const emb = document.getElementById("appEmbarkation").value.trim();
+        if (!arr || !dep || !flight || !emb) {
+          showBoxMsg("step1Msg", "danger", "Please fill in Arrival Date, Departure Date, Flight/Transport No., and City of Embarkation.");
+          return false;
+        }
+        if (dep < arr) {
+          showBoxMsg("step1Msg", "danger", "Departure Date cannot be earlier than Arrival Date.");
+          return false;
+        }
+        showBoxMsg("step1Msg", "", "");
+        return true;
+      }
+
+      if (stepNum === 2) {
+        const name = document.getElementById("appFullName").value.trim();
+        const dob = document.getElementById("appDob").value.trim();
+        const pass = document.getElementById("appPassportNo").value.trim();
+        const exp = document.getElementById("appPassportExpiry").value.trim();
+        const email = document.getElementById("appEmail").value.trim();
+        const phone = document.getElementById("appPhone").value.trim();
+
+        if (!name || !dob || !pass || !exp || !email || !phone) {
+          showBoxMsg("step2Msg", "danger", "Please complete Full Name, Date of Birth, Passport No., Expiry Date, Email, and Phone Number.");
+          return false;
+        }
+        if (!email.includes("@") || !email.includes(".")) {
+          showBoxMsg("step2Msg", "danger", "Please enter a valid email address.");
+          return false;
+        }
+        showBoxMsg("step2Msg", "", "");
+        return true;
+      }
+
+      if (stepNum === 3) {
+        const addr = document.getElementById("appAddress").value.trim();
+        const hOk = document.getElementById("chkHealth").checked;
+        const aOk = document.getElementById("chkAccuracy").checked;
+        if (!addr) {
+          showBoxMsg("step3Msg", "danger", "Please enter your accommodation name and address in Thailand.");
+          return false;
+        }
+        if (!hOk || !aOk) {
+          showBoxMsg("step3Msg", "danger", "Please check both health and accuracy declaration boxes to continue.");
+          return false;
+        }
+        showBoxMsg("step3Msg", "", "");
+        return true;
+      }
+
+      return true;
+    }
+
+    function nextStep(targetStep) {
+      if (validateStep(state.currentStep)) {
+        goToStep(targetStep);
+      }
+    }
+
+    function checkPassportValidity() {
+      const arrVal = document.getElementById("appArrivalDate").value;
+      const expVal = document.getElementById("appPassportExpiry").value;
+      if (!arrVal || !expVal) {
+        showBoxMsg("passportValidityMsg", "", "");
+        return;
+      }
+      const arrDate = new Date(arrVal + "T00:00:00");
+      const expDate = new Date(expVal + "T00:00:00");
+      const sixMonthsLater = new Date(arrDate);
+      sixMonthsLater.setMonth(sixMonthsLater.getMonth() + 6);
+
+      if (expDate < arrDate) {
+        showBoxMsg("passportValidityMsg", "danger", "Passport appears expired before your arrival date.");
+      } else if (expDate < sixMonthsLater) {
+        showBoxMsg("passportValidityMsg", "warn", "Notice: Passport validity is less than 6 months from your arrival date.");
+      } else {
+        showBoxMsg("passportValidityMsg", "ok", "Passport validity meets the 6-month guideline from arrival date.");
+      }
+    }
+
+    function selectSpeed(speedKey) {
+      if (!SPEEDS[speedKey]) return;
+      state.speed = speedKey;
+      document.querySelectorAll("#speedList .speed-card").forEach((card) => {
+        card.classList.toggle("selected", card.getAttribute("data-speed") === speedKey);
+      });
+      syncAllData();
+    }
+
+    function selectPaymentMethod(methodName) {
+      state.paymentMethod = methodName;
+      document.querySelectorAll("#methodGrid .method-card").forEach((btn) => {
+        btn.classList.toggle("selected", btn.getAttribute("data-method") === methodName);
+      });
+      syncAllData();
+    }
+
+    function syncAllData() {
+      const travelers = Math.max(1, Math.min(10, parseInt(document.getElementById("appTravelerCount").value || "1", 10)));
+      const speedObj = SPEEDS[state.speed] || SPEEDS.fast;
+      const total = speedObj.unitPrice * travelers;
+
+      document.getElementById("sumMode").textContent = state.mode;
+      document.getElementById("sumEntry").textContent = document.getElementById("appAirport").value || "—";
+      document.getElementById("sumArrival").textContent = document.getElementById("appArrivalDate").value || "—";
+      document.getElementById("sumName").textContent = document.getElementById("appFullName").value.trim() || "—";
+      document.getElementById("sumNationality").textContent = document.getElementById("appNationality").value || "—";
+      document.getElementById("sumPassport").textContent = document.getElementById("appPassportNo").value.trim() || "—";
+      document.getElementById("sumSpeed").textContent = speedObj.label;
+      document.getElementById("sumPayment").textContent = state.paymentMethod;
+      document.getElementById("sumTravelers").textContent = String(travelers);
+      document.getElementById("sumUnitPrice").textContent = formatEur(speedObj.unitPrice);
+      document.getElementById("sumTotalPrice").textContent = formatEur(total);
+
+      document.getElementById("stripeMethodBadge").textContent = state.paymentMethod;
+      document.getElementById("stripePayLabel").textContent = "Continue to Stripe Checkout — " + formatEur(total);
+    }
+
+    function buildPayload() {
+      const travelers = Math.max(1, Math.min(10, parseInt(document.getElementById("appTravelerCount").value || "1", 10)));
+      const speedObj = SPEEDS[state.speed] || SPEEDS.fast;
+      const phoneCode = document.getElementById("appPhoneCode").value.trim();
+      const phoneRaw = document.getElementById("appPhone").value.trim();
+      const fullPhone = phoneRaw ? `${phoneCode} ${phoneRaw}`.trim() : "";
+
+      return {
+        arrivalMode: state.mode,
+        entryPoint: document.getElementById("appAirport").value,
+        arrivalDate: document.getElementById("appArrivalDate").value.trim(),
+        departureDate: document.getElementById("appDepartureDate").value.trim(),
+        flightOrTransport: document.getElementById("appFlight").value.trim(),
+        embarkationCity: document.getElementById("appEmbarkation").value.trim(),
+        embarkationCountry: document.getElementById("appEmbarkCountry").value,
+        purposeOfVisit: document.getElementById("appPurpose").value,
+        travelers,
+        fullName: document.getElementById("appFullName").value.trim(),
+        dateOfBirth: document.getElementById("appDob").value.trim(),
+        nationality: document.getElementById("appNationality").value,
+        passportNumber: document.getElementById("appPassportNo").value.trim(),
+        passportExpiry: document.getElementById("appPassportExpiry").value.trim(),
+        email: document.getElementById("appEmail").value.trim(),
+        phone: fullPhone,
+        stayType: document.getElementById("appStayType").value,
+        province: document.getElementById("appProvince").value,
+        address: document.getElementById("appAddress").value.trim(),
+        visitedCountries14d: document.getElementById("appHealthCountries").value.trim(),
+        speed: state.speed,
+        speedLabel: speedObj.label,
+        unitPriceEur: speedObj.unitPrice,
+        totalPriceEur: speedObj.unitPrice * travelers,
+        currency: "eur",
+        paymentMethod: state.paymentMethod,
+        successUrl: window.location.origin + "/?checkout=success",
+        cancelUrl: window.location.origin + "/?checkout=cancel"
+      };
+    }
+
+    async function startStripeCheckout() {
+      showBoxMsg("checkoutMsg", "", "");
+
+      if (!validateStep(1)) {
+        goToStep(1);
+        return;
+      }
+      if (!validateStep(2)) {
+        goToStep(2);
+        return;
+      }
+      if (!validateStep(3)) {
+        goToStep(3);
+        return;
+      }
+
+      const btn = document.getElementById("stripePayBtn");
+      const statusEl = document.getElementById("checkoutStatusText");
+      btn.disabled = true;
+      statusEl.textContent = "Creating Stripe Checkout session...";
+
+      try {
+        const payload = buildPayload();
+        const res = await fetch(CHECKOUT_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const rawText = await res.text();
+        let data = {};
+        try {
+          data = rawText ? JSON.parse(rawText) : {};
+        } catch (_) {
+          throw new Error(rawText || "Invalid response from checkout server.");
+        }
+
+        if (!res.ok) {
+          throw new Error(data.error || data.message || `HTTP ${res.status} from checkout server.`);
+        }
+
+        const redirectUrl = data.url || data.checkoutUrl || data.sessionUrl;
+        if (!redirectUrl) {
+          throw new Error("No Stripe Checkout redirect URL returned by server.");
+        }
+
+        statusEl.textContent = "Redirecting to Stripe Checkout...";
+        window.location.href = redirectUrl;
+      } catch (err) {
+        const msg = err && err.message ? err.message : "Unable to start Stripe Checkout.";
+        showBoxMsg("checkoutMsg", "danger", "Stripe Checkout error: " + msg);
+        statusEl.textContent = "Checkout failed — check error above";
+        btn.disabled = false;
+      }
+    }
+
+    function resetApplicationConfirm() {
+      if (!confirm("Reset all form fields?")) return;
+      document.querySelectorAll("input[type='text'], input[type='email'], input[type='tel'], input[type='date']").forEach((el) => {
+        el.value = "";
+      });
+      document.querySelectorAll("input[type='checkbox']").forEach((el) => {
+        el.checked = false;
+      });
+      showBoxMsg("step1Msg", "", "");
+      showBoxMsg("step2Msg", "", "");
+      showBoxMsg("step3Msg", "", "");
+      showBoxMsg("passportValidityMsg", "", "");
+      showBoxMsg("checkoutMsg", "", "");
+      selectSpeed("fast");
+      selectPaymentMethod("Apple Pay");
+      goToStep(1);
+    }
+
+    (function init() {
+      populateTravelers();
+      populateCountrySelects("");
+      selectArrivalMode("Air");
+      selectSpeed("fast");
+      selectPaymentMethod("Apple Pay");
+      syncAllData();
+    })();
   </script>
 </body>
 </html>
