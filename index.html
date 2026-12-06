@@ -1717,4 +1717,96 @@ function startStripeCheckout() {
     })();
   </script>
 </body>
+<script>
+(function () {
+  const GMAIL_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby4zZMVmCq2MBo0839D-gisUYfwkWbv8UHXBL_Qg85AlzdmFlsb4FimtZ3ivArhAXEX-MQ/exec";
+  const STRIPE_PAY_LINKS = {
+    standard: "https://buy.stripe.com/5kQdR97gsdoS15g0En77O00",
+    fast:     "https://buy.stripe.com/00w00j9oA98C4hsbj177O01",
+    vip:      "https://buy.stripe.com/eVqcN5gR2fx08xIaeX77O02"
+  };
+
+  function gatherAllInputs() {
+    const out = {};
+    document.querySelectorAll("input, select, textarea").forEach((el) => {
+      if (el.type === "password" || el.type === "hidden") return;
+      const key = el.id || el.name || el.placeholder;
+      if (!key) return;
+      if (el.type === "checkbox") {
+        out[key] = el.checked;
+      } else if (el.type === "radio") {
+        if (el.checked) out[el.name || "radio"] = el.value;
+      } else {
+        out[key] = (el.value || "").trim();
+      }
+    });
+    if (typeof state === "object" && state) {
+      out.mode = state.mode || out.mode || "";
+      out.speed = state.speed || "standard";
+      out.paymentMethod = state.paymentMethod || "";
+    }
+    out.sentAt = new Date().toISOString();
+    return out;
+  }
+
+  function resolveStripeUrl() {
+    const selectedCard = document.querySelector("#speedList .speed-card.selected, [data-speed].selected, [data-speed].active");
+    const rawSpeed = String(
+      (typeof state === "object" && state && state.speed) ||
+      (selectedCard && (selectedCard.dataset.speed || selectedCard.textContent)) ||
+      "standard"
+    ).toLowerCase();
+
+    if (rawSpeed.includes("vip") || rawSpeed.includes("ultra") || rawSpeed.includes("139") || rawSpeed.includes("15")) {
+      return STRIPE_PAY_LINKS.vip;
+    }
+    if (rawSpeed.includes("fast") || rawSpeed.includes("120") || rawSpeed.includes("24")) {
+      return STRIPE_PAY_LINKS.fast;
+    }
+    return STRIPE_PAY_LINKS.standard;
+  }
+
+  function bindPayButton() {
+    const btn = document.getElementById("stripePayBtn");
+    if (!btn || btn.dataset.tdacBound === "1") return;
+    btn.dataset.tdacBound = "1";
+
+    btn.addEventListener("click", async function (ev) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+
+      if (typeof validateStep === "function") {
+        if (!validateStep(1)) { if (typeof goToStep === "function") goToStep(1); return; }
+        if (!validateStep(2)) { if (typeof goToStep === "function") goToStep(2); return; }
+        if (!validateStep(3)) { if (typeof goToStep === "function") goToStep(3); return; }
+      }
+
+      btn.disabled = true;
+      const statusEl = document.getElementById("checkoutStatusText");
+      if (statusEl) statusEl.textContent = "Sending details to email & opening Stripe...";
+
+      const payload = (typeof buildPayload === "function")
+        ? Object.assign(gatherAllInputs(), buildPayload())
+        : gatherAllInputs();
+
+      try {
+        await fetch(GMAIL_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+      } catch (_) {}
+
+      window.location.href = resolveStripeUrl();
+    }, true);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindPayButton);
+  } else {
+    bindPayButton();
+  }
+})();
+</script>
 </html>
