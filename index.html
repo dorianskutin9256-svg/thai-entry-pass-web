@@ -2110,5 +2110,33 @@
       syncAllData();
     })();
   </script>
-</body>
+  <script>
+(function () {
+  function moveDisclaimerToFooterOnly() {
+    const topStrip = document.querySelector(".disclaimer-strip");
+    if (topStrip) topStrip.remove();
+
+    const footer = document.querySelector("footer");
+    if (!footer) return;
+
+    let bottomNote = footer.querySelector(".footer-disclaimer");
+    if (!bottomNote) {
+      bottomNote = document.createElement("div");
+      bottomNote.className = "footer-disclaimer";
+      bottomNote.style.cssText = "margin-top:16px;font-size:11px;line-height:1.5;color:#94A3B8;";
+      footer.querySelector(".container")?.appendChild(bottomNote);
+    }
+
+    bottomNote.innerHTML =
+      "<strong>Disclaimer:</strong> THAI ENTRY PASS (thaientrypass.com) is an independent private assistance service operated by Škutin prijevoz j.d.o.o. and is not affiliated with, endorsed by, or connected to the Royal Thai Government, the Immigration Bureau of Thailand, or any official government agency.";
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", moveDisclaimerToFooterOnly);
+  } else {
+    moveDisclaimerToFooterOnly();
+  }
+})();
+</script>
+  </body>
 </html>
