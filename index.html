@@ -2138,5 +2138,17 @@
   }
 })();
 </script>
+  <script>
+(function () {
+  function hideEyebrowBadge() {
+    document.querySelectorAll(".eyebrow").forEach((el) => el.remove());
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", hideEyebrowBadge);
+  } else {
+    hideEyebrowBadge();
+  }
+})();
+</script>
   </body>
 </html>
