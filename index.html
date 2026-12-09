@@ -2279,4 +2279,86 @@
     });
   })();
 </script>
+  <style>
+  /* Sakrij tablice i blokove s cijenama na uvodnom dijelu stranice */
+  body:not(.is-payment-step) table,
+  body:not(.is-payment-step) .pricing-table,
+  body:not(.is-payment-step) [class*="pricing"],
+  body:not(.is-payment-step) [class*="price"] {
+    display: none !important;
+  }
+
+  /* Kad korisnik dođe do plaćanja, prikaži opcije plaćanja */
+  body.is-payment-step [class*="pricing"],
+  body.is-payment-step [class*="price"] {
+    display: block !important;
+  }
+</style>
+
+<script>
+  (function () {
+    const PRICE_TEXT_CLEANUP = [
+      ["Pick Standard (100,00 €), Fast (+20,00 €), or Ultra Fast VIP (+39,00 €) and complete payment via Stripe Checkout.", "Choose your preferred preparation option and complete payment via Stripe Checkout."],
+      ["Standard (100,00 €)", "Standard"],
+      ["Fast (+20,00 €)", "Fast"],
+      ["Ultra Fast VIP (+39,00 €)", "Ultra Fast"],
+      ["Ultra Fast VIP", "Ultra Fast"]
+    ];
+
+    function cleanPriceTexts(root) {
+      if (!root) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const parent = node.parentElement;
+          if (!parent) return NodeFilter.FILTER_REJECT;
+          if (parent.closest("script, style, noscript, #skutin-tdac-footer-note")) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return node.nodeValue && node.nodeValue.trim()
+            ? NodeFilter.FILTER_ACCEPT
+            : NodeFilter.FILTER_SKIP;
+        }
+      });
+
+      let node;
+      while ((node = walker.nextNode())) {
+        let text = node.nodeValue;
+        let changed = false;
+        for (const [from, to] of PRICE_TEXT_CLEANUP) {
+          if (text.includes(from)) {
+            text = text.split(from).join(to);
+            changed = true;
+          }
+        }
+        if (changed) {
+          node.nodeValue = text;
+        }
+      }
+    }
+
+    function markPaymentStep() {
+      const bodyText = (document.body.innerText || "").toLowerCase();
+      const atCheckout =
+        bodyText.includes("preferred payment option") ||
+        bodyText.includes("proceed to payment");
+      document.body.classList.toggle("is-payment-step", atCheckout);
+    }
+
+    function runPriceCleanup() {
+      cleanPriceTexts(document.body);
+      markPaymentStep();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runPriceCleanup);
+    } else {
+      runPriceCleanup();
+    }
+
+    new MutationObserver(runPriceCleanup).observe(document.documentElement, {
+      childList: true,
+      subtree: true
+    });
+  })();
+</script>
   
