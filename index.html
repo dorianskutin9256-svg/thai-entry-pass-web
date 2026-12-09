@@ -2442,3 +2442,40 @@
   });
 })();
 </script>
+  <script>
+(function () {
+  function removePricingAndDuplicateFooter() {
+    // 1. Makni cijelu sekciju/karticu s cjenikom ("Transparent EUR pricing per traveler")
+    const allEls = document.querySelectorAll("div, section, article, table");
+    allEls.forEach(function (el) {
+      if (
+        el.innerText &&
+        el.innerText.includes("Transparent EUR pricing per traveler") &&
+        el.innerText.includes("100,00") &&
+        !el.querySelector("input, select, textarea, form") &&
+        el.innerText.trim().length < 700
+      ) {
+        el.style.setProperty("display", "none", "important");
+      }
+    });
+
+    // 2. Makni gornji dupli disclaimer u podnožju ("independent private assistance service")
+    document.querySelectorAll("footer div, footer p, .footer-disclaimer").forEach(function (el) {
+      if (
+        el.innerText &&
+        el.innerText.includes("independent private assistance service") &&
+        el.innerText.trim().length < 500
+      ) {
+        el.style.setProperty("display", "none", "important");
+      }
+    });
+  }
+
+  removePricingAndDuplicateFooter();
+  document.addEventListener("DOMContentLoaded", removePricingAndDuplicateFooter);
+  window.addEventListener("load", function () {
+    removePricingAndDuplicateFooter();
+    setTimeout(removePricingAndDuplicateFooter, 300);
+  });
+})();
+</script>
