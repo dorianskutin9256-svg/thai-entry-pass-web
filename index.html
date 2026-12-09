@@ -2150,5 +2150,138 @@
   }
 })();
 </script>
+  <style>
+  /* Sakrij cjenik/pakete dok korisnik nije na zadnjem koraku / plaćanju */
+  .step-1 .pricing,
+  .step-1 [class*="pricing"],
+  .step-1 [class*="price-card"],
+  .landing-pricing,
+  [data-step="1"] [class*="pricing"] {
+    display: none !important;
+  }
+
+  /* Kad se dođe do checkouta / zadnjeg koraka, pokaži cjenik/opcije */
+  .is-checkout .pricing,
+  .is-checkout [class*="pricing"],
+  .is-checkout [class*="price-card"],
+  .is-checkout .landing-pricing,
+  [data-checkout="true"] [class*="pricing"] {
+    display: block !important;
+  }
+
+  #skutin-tdac-footer-note {
+    max-width: 1100px;
+    margin: 28px auto 12px;
+    padding: 16px 18px 0;
+    border-top: 1px solid rgba(128, 128, 128, 0.25);
+    font-size: 13px;
+    line-height: 1.55;
+    color: inherit;
+    opacity: 0.88;
+  }
+
+  #skutin-tdac-footer-note p {
+    margin: 0 0 8px;
+  }
+
+  #skutin-tdac-footer-note p:last-child {
+    margin-bottom: 0;
+    font-weight: 500;
+  }
+</style>
+
+<script>
+  (function () {
+    const TEXT_REPLACEMENTS = [
+      ["Apply Now", "Continue to Prep Check"],
+      ["Start TDAC Application", "Continue to Prep Check"],
+      ["TDAC submission delivery", "Arrival details check & guidance"],
+      ["Email for Delivery of TDAC", "Email for your prep summary"],
+      ["Submit", "Continue to Checkout"]
+    ];
+
+    const DISCLAIMER_HTML = `
+      <p>This website is owned and operated by Skutin prijevoz j.d.o.o., a private company registered in Croatia. We are not affiliated with, endorsed by or acting on behalf of the Government of Thailand, its immigration authorities or any other official agency. We provide an optional, paid pre-travel preparation and data-review service to help travelers organize their Thailand arrival details before departure. You can also submit arrival information directly on the official website, tdac.immigration.go.th, with no service fee for official submission.</p>
+      <p>© 2026 Thai Entry Pass</p>
+    `;
+
+    function replaceSafeText(root) {
+      if (!root) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const parent = node.parentElement;
+          if (!parent) return NodeFilter.FILTER_REJECT;
+          // Nikad ne diraj skripte, stilove, inpute, gumbe plaćanja ili samu napomenu
+          if (
+            parent.closest("script, style, noscript, #skutin-tdac-footer-note, [data-no-rewrite]")
+          ) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return node.nodeValue && node.nodeValue.trim()
+            ? NodeFilter.FILTER_ACCEPT
+            : NodeFilter.FILTER_SKIP;
+        }
+      });
+
+      let current;
+      while ((current = walker.nextNode())) {
+        let text = current.nodeValue;
+        let changed = false;
+        for (const [oldStr, newStr] of TEXT_REPLACEMENTS) {
+          if (text.includes(oldStr)) {
+            text = text.split(oldStr).join(newStr);
+            changed = true;
+          }
+        }
+        if (changed) {
+          current.nodeValue = text;
+        }
+      }
+    }
+
+    function detectCheckoutState() {
+      const bodyText = (document.body.innerText || "").toLowerCase();
+      const hasCheckout =
+        bodyText.includes("proceed to payment") ||
+        bodyText.includes("ultra fast") ||
+        Boolean(document.querySelector('[class*="checkout"], [id*="checkout"], [data-step="checkout"]'));
+
+      document.body.classList.toggle("is-checkout", hasCheckout);
+    }
+
+    function mountFooterNote() {
+      if (document.getElementById("skutin-tdac-footer-note")) return;
+      const target = document.querySelector("footer") || document.body;
+      const box = document.createElement("div");
+      box.id = "skutin-tdac-footer-note";
+      box.innerHTML = DISCLAIMER_HTML;
+      target.appendChild(box);
+    }
+
+    function runSafeUpdates() {
+      mountFooterNote();
+      replaceSafeText(document.body);
+      detectCheckoutState();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runSafeUpdates);
+    } else {
+      runSafeUpdates();
+    }
+
+    // Prati promjene koraka (SPA / React / dinamični koraci) bez blokiranja plaćanja
+    const observer = new MutationObserver(() => {
+      mountFooterNote();
+      replaceSafeText(document.body);
+      detectCheckoutState();
+    });
+
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true
+    });
+  })();
+</script>
   </body>
 </html>
