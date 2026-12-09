@@ -2374,3 +2374,35 @@
   });
 })();
 </script>
+  <script>
+(function () {
+  function polishPage() {
+    document.querySelectorAll(".footer-disclaimer").forEach((el) => el.remove());
+
+    const headings = Array.from(document.querySelectorAll("h1, h2, h3, h4, p, div, span, td, th"));
+    headings.forEach((el) => {
+      if (el.children.length === 0) {
+        const t = el.textContent.trim();
+        if (t === "Processing Speeds (Per Traveler)") {
+          el.textContent = "Preparation Options (Per Traveler)";
+        }
+        if (t === "Choose your processing speed and pay securely via Stripe Checkout.") {
+          el.textContent = "Organize your Thailand trip details and review preparation options before departure.";
+        }
+      }
+    });
+
+    const table = document.querySelector("table");
+    if (table && !document.body.classList.contains("is-payment-step")) {
+      const card = table.closest("section, article, div[class*='card'], div[class*='box'], div[class*='panel']") || table;
+      if (!card.querySelector("input, select, textarea")) {
+        card.style.display = "none";
+      }
+    }
+  }
+
+  window.addEventListener("load", function () {
+    setTimeout(polishPage, 250);
+  });
+})();
+</script>
