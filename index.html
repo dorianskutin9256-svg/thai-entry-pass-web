@@ -2422,4 +2422,37 @@
   });
 })();
 </script>
+  <script>
+(function () {
+  function fixHeaderSubtitle() {
+    // Glavni naslov H1
+    const h1 = document.querySelector("h1");
+    if (h1) {
+      h1.textContent = "Thailand Entry Made Simple";
+    }
+
+    // Ciljana zamjena podnaslova u headeru (hvata i tekst podijeljen u više redova)
+    const candidates = document.querySelectorAll("header * , nav * , div, span, p, small");
+    candidates.forEach(function (el) {
+      if (el.children.length === 0) {
+        const normalized = el.textContent.replace(/\s+/g, " ").trim().toUpperCase();
+        if (normalized === "THAILAND DIGITAL ARRIVAL CARD") {
+          el.textContent = "PRE TRAVEL CHECKLIST";
+        }
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", fixHeaderSubtitle);
+  } else {
+    fixHeaderSubtitle();
+  }
+
+  new MutationObserver(fixHeaderSubtitle).observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+})();
+</script>
   
