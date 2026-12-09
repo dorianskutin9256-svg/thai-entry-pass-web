@@ -2361,4 +2361,65 @@
     });
   })();
 </script>
+  <script>
+(function () {
+  function updateHeroAndHeader() {
+    // 1. Glavni naslov (H1)
+    const h1 = document.querySelector("h1");
+    if (h1 && h1.textContent.trim() !== "Thailand Entry Made Simple") {
+      h1.textContent = "Thailand Entry Made Simple";
+    }
+
+    // 2. Prolaz kroz tekstualne čvorove za podnaslov u headeru i glavni gumb
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        const parentTag = node.parentElement ? node.parentElement.tagName : "";
+        if (parentTag === "SCRIPT" || parentTag === "STYLE") {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return node.nodeValue && node.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+      }
+    });
+
+    let current;
+    while ((current = walker.nextNode())) {
+      const txt = current.nodeValue;
+
+      if (
+        txt.includes("THAILAND DIGITAL ARRIVAL CARD") ||
+        txt.includes("PRE-TRAVEL CHECKLIST & GUIDE")
+      ) {
+        current.nodeValue = txt
+          .replace(/THAILAND DIGITAL ARRIVAL CARD/gi, "PRE TRAVEL CHECKLIST")
+          .replace(/PRE-TRAVEL CHECKLIST & GUIDE/gi, "PRE TRAVEL CHECKLIST");
+      }
+
+      if (
+        txt.includes("Continue to Prep Check") ||
+        txt.includes("Start Entry Checklist")
+      ) {
+        current.nodeValue = txt
+          .replace(/Continue to Prep Check/gi, "Start Entry")
+          .replace(/Start Entry Checklist/gi, "Start Entry");
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", updateHeroAndHeader);
+  } else {
+    updateHeroAndHeader();
+  }
+
+  // Prati naknadne promjene u DOM-u ako se dio stranice renderira s odgodom
+  const observer = new MutationObserver(function () {
+    updateHeroAndHeader();
+  });
+
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+})();
+</script>
   
