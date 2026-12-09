@@ -2294,87 +2294,45 @@
     display: block !important;
   }
 </style>
-
-<script>
-  (function () {
-    const PRICE_TEXT_CLEANUP = [
-      ["Pick Standard (100,00 €), Fast (+20,00 €), or Ultra Fast VIP (+39,00 €) and complete payment via Stripe Checkout.", "Choose your preferred preparation option and complete payment via Stripe Checkout."],
-      ["Standard (100,00 €)", "Standard"],
-      ["Fast (+20,00 €)", "Fast"],
-      ["Ultra Fast VIP (+39,00 €)", "Ultra Fast"],
-      ["Ultra Fast VIP", "Ultra Fast"]
-    ];
-
-    function cleanPriceTexts(root) {
-      if (!root) return;
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-        acceptNode(node) {
-          const parent = node.parentElement;
-          if (!parent) return NodeFilter.FILTER_REJECT;
-          if (parent.closest("script, style, noscript, #skutin-tdac-footer-note")) {
-            return NodeFilter.FILTER_REJECT;
-          }
-          return node.nodeValue && node.nodeValue.trim()
-            ? NodeFilter.FILTER_ACCEPT
-            : NodeFilter.FILTER_SKIP;
-        }
-      });
-
-      let node;
-      while ((node = walker.nextNode())) {
-        let text = node.nodeValue;
-        let changed = false;
-        for (const [from, to] of PRICE_TEXT_CLEANUP) {
-          if (text.includes(from)) {
-            text = text.split(from).join(to);
-            changed = true;
-          }
-        }
-        if (changed) {
-          node.nodeValue = text;
-        }
-      }
-    }
-
-    function markPaymentStep() {
-      const bodyText = (document.body.innerText || "").toLowerCase();
-      const atCheckout =
-        bodyText.includes("preferred payment option") ||
-        bodyText.includes("proceed to payment");
-      document.body.classList.toggle("is-payment-step", atCheckout);
-    }
-
-    function runPriceCleanup() {
-      cleanPriceTexts(document.body);
-      markPaymentStep();
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", runPriceCleanup);
-    } else {
-      runPriceCleanup();
-    }
-
-    new MutationObserver(runPriceCleanup).observe(document.documentElement, {
-      childList: true,
-      subtree: true
-    });
-  })();
-</script>
   <script>
 (function () {
-  function updateHeroAndHeader() {
-    // 1. Glavni naslov (H1)
+  const TEXT_MAP = [
+    ["Thailand Digital Arrival Card Made Effortless.", "Thailand Entry Made Simple"],
+    ["Thailand Entry Prep Made Simple.", "Thailand Entry Made Simple"],
+    ["Submit your Thailand Digital Arrival Card details", "Prepare and review your Thailand arrival details"],
+    ["Continue to Checkout your Thailand Digital Arrival Card details", "Prepare and review your Thailand arrival details"],
+    ["Encrypted & Post-Payment Dispatch", "Pre-Arrival Data Check & Guidance"],
+    ["Expedited queue with delivery within 24 hours.", "Faster arrival data review and priority guidance."],
+    ["Standard review and Arrival details check & guidance within 2–3 days.", "Pre-arrival data check and step-by-step guidance."],
+    ["Top-priority immediate handling with 15-minute turnaround.", "Highest-priority arrival data check and guidance."],
+    ["Apply Now", "Start Entry"],
+    ["Start TDAC Application", "Start Entry"],
+    ["Continue to Prep Check", "Start Entry"],
+    ["Start Entry Checklist", "Start Entry"],
+    ["TDAC submission delivery", "Arrival details check & guidance"],
+    ["Email for Delivery of TDAC", "Email for your prep summary"],
+    ["Pick Standard (100,00 €), Fast (+20,00 €), or Ultra Fast VIP (+39,00 €) and complete payment via Stripe Checkout.", "Choose your preferred preparation option and complete payment via Stripe Checkout."],
+    ["Standard (100,00 €)", "Standard"],
+    ["Fast (+20,00 €)", "Fast"],
+    ["Ultra Fast VIP (+39,00 €)", "Ultra Fast"],
+    ["Ultra Fast VIP", "Ultra Fast"]
+  ];
+
+  function applyCleanOverrides() {
+    const topStrip = document.querySelector(".disclaimer-strip");
+    if (topStrip) topStrip.remove();
+    document.querySelectorAll(".eyebrow").forEach((el) => el.remove());
+
     const h1 = document.querySelector("h1");
     if (h1 && h1.textContent.trim() !== "Thailand Entry Made Simple") {
       h1.textContent = "Thailand Entry Made Simple";
     }
 
-    // 2. Prolaz kroz tekstualne čvorove za podnaslov u headeru i glavni gumb
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-      acceptNode: function (node) {
-        const parentTag = node.parentElement ? node.parentElement.tagName : "";
-        if (parentTag === "SCRIPT" || parentTag === "STYLE") {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent) return NodeFilter.FILTER_REJECT;
+        if (parent.closest("script, style, noscript, #skutin-tdac-footer-note, [data-no-rewrite]")) {
           return NodeFilter.FILTER_REJECT;
         }
         return node.nodeValue && node.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
@@ -2383,76 +2341,36 @@
 
     let current;
     while ((current = walker.nextNode())) {
-      const txt = current.nodeValue;
+      let text = current.nodeValue;
+      let changed = false;
 
-      if (
-        txt.includes("THAILAND DIGITAL ARRIVAL CARD") ||
-        txt.includes("PRE-TRAVEL CHECKLIST & GUIDE")
-      ) {
-        current.nodeValue = txt
-          .replace(/THAILAND DIGITAL ARRIVAL CARD/gi, "PRE TRAVEL CHECKLIST")
-          .replace(/PRE-TRAVEL CHECKLIST & GUIDE/gi, "PRE TRAVEL CHECKLIST");
+      if (text.trim().toUpperCase() === "THAILAND DIGITAL ARRIVAL CARD") {
+        text = "PRE TRAVEL CHECKLIST";
+        changed = true;
       }
 
-      if (
-        txt.includes("Continue to Prep Check") ||
-        txt.includes("Start Entry Checklist")
-      ) {
-        current.nodeValue = txt
-          .replace(/Continue to Prep Check/gi, "Start Entry")
-          .replace(/Start Entry Checklist/gi, "Start Entry");
-      }
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", updateHeroAndHeader);
-  } else {
-    updateHeroAndHeader();
-  }
-
-  // Prati naknadne promjene u DOM-u ako se dio stranice renderira s odgodom
-  const observer = new MutationObserver(function () {
-    updateHeroAndHeader();
-  });
-
-  observer.observe(document.documentElement, {
-    childList: true,
-    subtree: true
-  });
-})();
-</script>
-  <script>
-(function () {
-  function fixHeaderSubtitle() {
-    // Glavni naslov H1
-    const h1 = document.querySelector("h1");
-    if (h1) {
-      h1.textContent = "Thailand Entry Made Simple";
-    }
-
-    // Ciljana zamjena podnaslova u headeru (hvata i tekst podijeljen u više redova)
-    const candidates = document.querySelectorAll("header * , nav * , div, span, p, small");
-    candidates.forEach(function (el) {
-      if (el.children.length === 0) {
-        const normalized = el.textContent.replace(/\s+/g, " ").trim().toUpperCase();
-        if (normalized === "THAILAND DIGITAL ARRIVAL CARD") {
-          el.textContent = "PRE TRAVEL CHECKLIST";
+      for (const [from, to] of TEXT_MAP) {
+        if (text.includes(from)) {
+          text = text.split(from).join(to);
+          changed = true;
         }
       }
-    });
+
+      if (changed) {
+        current.nodeValue = text;
+      }
+    }
+
+    const bodyText = (document.body.innerText || "").toLowerCase();
+    const atCheckout =
+      bodyText.includes("preferred payment option") ||
+      bodyText.includes("stripe checkout") ||
+      bodyText.includes("proceed to payment");
+    document.body.classList.toggle("is-payment-step", atCheckout);
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", fixHeaderSubtitle);
-  } else {
-    fixHeaderSubtitle();
-  }
-
-  new MutationObserver(fixHeaderSubtitle).observe(document.documentElement, {
-    childList: true,
-    subtree: true
+  window.addEventListener("load", function () {
+    setTimeout(applyCleanOverrides, 150);
   });
 })();
 </script>
-  
