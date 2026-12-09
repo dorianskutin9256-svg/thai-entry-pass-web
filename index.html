@@ -2406,3 +2406,39 @@
   });
 })();
 </script>
+  <style>
+  body:not(.is-payment-step) table,
+  body:not(.is-payment-step) table *,
+  .footer-disclaimer {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+</style>
+
+<script>
+(function () {
+  function cleanDomNow() {
+    document.querySelectorAll(".footer-disclaimer").forEach(function (el) {
+      el.remove();
+    });
+
+    if (!document.body.classList.contains("is-payment-step")) {
+      document.querySelectorAll("table").forEach(function (tbl) {
+        tbl.remove();
+      });
+    }
+  }
+
+  cleanDomNow();
+  document.addEventListener("DOMContentLoaded", cleanDomNow);
+  window.addEventListener("load", function () {
+    cleanDomNow();
+    setTimeout(cleanDomNow, 250);
+    setTimeout(cleanDomNow, 1000);
+  });
+})();
+</script>
