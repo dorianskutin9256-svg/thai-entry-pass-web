@@ -2151,33 +2151,28 @@
 })();
 </script>
   <style>
-  /* Sakrij cjenik/pakete dok korisnik nije na zadnjem koraku / plaćanju */
-  .step-1 .pricing,
-  .step-1 [class*="pricing"],
-  .step-1 [class*="price-card"],
-  .landing-pricing,
-  [data-step="1"] [class*="pricing"] {
+  /* Sakrij cjenik/tablicu cijena dok korisnik nije na završnom koraku plaćanja */
+  body:not(.is-payment-step) table,
+  body:not(.is-payment-step) [class*="pricing"],
+  body:not(.is-payment-step) [class*="price"] {
     display: none !important;
   }
 
-  /* Kad se dođe do checkouta / zadnjeg koraka, pokaži cjenik/opcije */
-  .is-checkout .pricing,
-  .is-checkout [class*="pricing"],
-  .is-checkout [class*="price-card"],
-  .is-checkout .landing-pricing,
-  [data-checkout="true"] [class*="pricing"] {
+  /* Kad se dođe na plaćanje, prikaži opcije i makni nepotrebne duge opise */
+  body.is-payment-step [class*="pricing"],
+  body.is-payment-step [class*="price"] {
     display: block !important;
   }
 
   #skutin-tdac-footer-note {
     max-width: 1100px;
-    margin: 28px auto 12px;
+    margin: 28px auto 16px;
     padding: 16px 18px 0;
     border-top: 1px solid rgba(128, 128, 128, 0.25);
     font-size: 13px;
     line-height: 1.55;
     color: inherit;
-    opacity: 0.88;
+    opacity: 0.9;
   }
 
   #skutin-tdac-footer-note p {
@@ -2192,12 +2187,18 @@
 
 <script>
   (function () {
-    const TEXT_REPLACEMENTS = [
+    const EXACT_REPLACEMENTS = [
+      ["Thailand Digital Arrival Card Made Effortless.", "Thailand Arrival & Entry Prep Assistance"],
+      ["Submit your Thailand Digital Arrival Card details", "Prepare and review your Thailand arrival details"],
+      ["Continue to Checkout your Thailand Digital Arrival Card details", "Prepare and review your Thailand arrival details"],
+      ["Encrypted & Post-Payment Dispatch", "Pre-Arrival Data Check & Guidance"],
+      ["Expedited queue with delivery within 24 hours.", "Faster arrival data review and priority guidance."],
+      ["Standard review and Arrival details check & guidance within 2–3 days.", "Pre-arrival data check and step-by-step guidance."],
+      ["Top-priority immediate handling with 15-minute turnaround.", "Highest-priority arrival data check and guidance."],
       ["Apply Now", "Continue to Prep Check"],
       ["Start TDAC Application", "Continue to Prep Check"],
       ["TDAC submission delivery", "Arrival details check & guidance"],
-      ["Email for Delivery of TDAC", "Email for your prep summary"],
-      ["Submit", "Continue to Checkout"]
+      ["Email for Delivery of TDAC", "Email for your prep summary"]
     ];
 
     const DISCLAIMER_HTML = `
@@ -2205,16 +2206,13 @@
       <p>© 2026 Thai Entry Pass</p>
     `;
 
-    function replaceSafeText(root) {
+    function cleanTexts(root) {
       if (!root) return;
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
         acceptNode(node) {
           const parent = node.parentElement;
           if (!parent) return NodeFilter.FILTER_REJECT;
-          // Nikad ne diraj skripte, stilove, inpute, gumbe plaćanja ili samu napomenu
-          if (
-            parent.closest("script, style, noscript, #skutin-tdac-footer-note, [data-no-rewrite]")
-          ) {
+          if (parent.closest("script, style, noscript, #skutin-tdac-footer-note, [data-no-rewrite]")) {
             return NodeFilter.FILTER_REJECT;
           }
           return node.nodeValue && node.nodeValue.trim()
@@ -2223,58 +2221,56 @@
         }
       });
 
-      let current;
-      while ((current = walker.nextNode())) {
-        let text = current.nodeValue;
+      let node;
+      while ((node = walker.nextNode())) {
+        let text = node.nodeValue;
         let changed = false;
-        for (const [oldStr, newStr] of TEXT_REPLACEMENTS) {
-          if (text.includes(oldStr)) {
-            text = text.split(oldStr).join(newStr);
+        for (const [from, to] of EXACT_REPLACEMENTS) {
+          if (text.includes(from)) {
+            text = text.split(from).join(to);
             changed = true;
           }
         }
         if (changed) {
-          current.nodeValue = text;
+          node.nodeValue = text;
         }
       }
     }
 
-    function detectCheckoutState() {
-      const bodyText = (document.body.innerText || "").toLowerCase();
-      const hasCheckout =
-        bodyText.includes("proceed to payment") ||
-        bodyText.includes("ultra fast") ||
-        Boolean(document.querySelector('[class*="checkout"], [id*="checkout"], [data-step="checkout"]'));
-
-      document.body.classList.toggle("is-checkout", hasCheckout);
+    function syncStepState() {
+      const txt = (document.body.innerText || "").toLowerCase();
+      const onPayment =
+        txt.includes("preferred payment option") ||
+        txt.includes("stripe checkout") ||
+        txt.includes("proceed to payment");
+      document.body.classList.toggle("is-payment-step", onPayment);
     }
 
-    function mountFooterNote() {
+    function ensureFooterNote() {
       if (document.getElementById("skutin-tdac-footer-note")) return;
-      const target = document.querySelector("footer") || document.body;
+      const footer = document.querySelector("footer") || document.body;
       const box = document.createElement("div");
       box.id = "skutin-tdac-footer-note";
       box.innerHTML = DISCLAIMER_HTML;
-      target.appendChild(box);
+      footer.appendChild(box);
     }
 
-    function runSafeUpdates() {
-      mountFooterNote();
-      replaceSafeText(document.body);
-      detectCheckoutState();
+    function runAll() {
+      ensureFooterNote();
+      cleanTexts(document.body);
+      syncStepState();
     }
 
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", runSafeUpdates);
+      document.addEventListener("DOMContentLoaded", runAll);
     } else {
-      runSafeUpdates();
+      runAll();
     }
 
-    // Prati promjene koraka (SPA / React / dinamični koraci) bez blokiranja plaćanja
     const observer = new MutationObserver(() => {
-      mountFooterNote();
-      replaceSafeText(document.body);
-      detectCheckoutState();
+      ensureFooterNote();
+      cleanTexts(document.body);
+      syncStepState();
     });
 
     observer.observe(document.documentElement, {
@@ -2283,5 +2279,4 @@
     });
   })();
 </script>
-  </body>
-</html>
+  
